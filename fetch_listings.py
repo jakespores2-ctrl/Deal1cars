@@ -118,7 +118,7 @@ def classify(name, desc=""):
     """Return a category for vehicles, boats, trailers etc., or None to skip the lot."""
     up = (name or "").upper().replace("SNOW MOBILE", "SNOWMOBILE").replace("JET SKI", "JETSKI").replace("SIDE BY SIDE", "SIDE-BY-SIDE").replace("FOUR WHEELER", "ATV")
     if re.search(r"\bOUTBOARDS?\b", up) and not re.search(r"\bPARTS?\b", up):
-        return "boat"  # outboard motors
+        return "outboard"  # outboard motors
     if not up or BAD_RE.search(up):
         return None
     for cat, rx in CAT_RES:
@@ -199,7 +199,11 @@ def ebay_token(client_id, secret):
     return resp["access_token"]
 
 
-def transform_ebay(resp, fixed=False):
+PARTS_RE = re.compile(r"\b(FOR PARTS|PARTS ONLY|PARTS?|MANUAL|COVER|PROPELLER|PROP|LOWER UNIT|CARBURETOR|GASKET|FUEL TANK|BRACKET|KIT)\b", re.I)
+
+
+def transform_ebay(resp, fixed=False, hint=None):
+    """hint: None = cars and trucks, 'boat' = results of the Boats category, 'outboard' = outboard motor keyword search."""
     out = []
     for it in (resp or {}).get("itemSummaries") or []:
         title = (it.get("title") or "").strip()
@@ -208,13 +212,22 @@ def transform_ebay(resp, fixed=False):
         bid = to_number((it.get("currentBidPrice") or {}).get("value")) or to_number((it.get("price") or {}).get("value"))
         loc = it.get("itemLocation") or {}
         year = YEAR_RE.search(title)
+        category = "vehicle"
+        if hint == "boat":
+            if PARTS_RE.search(title) and not YEAR_RE.search(title):
+                continue  # boat covers, kits, props and other accessories
+            category = "outboard" if (re.search(r"\bOUTBOARDS?\b", title, re.I) and not re.search(r"\bBOATS?\b|\bPONTOON\b|\bTRAILER\b", title, re.I)) else "boat"
+        elif hint == "outboard":
+            if PARTS_RE.search(title) or classify(title) != "outboard" or re.search(r"\b(BOATS?|PONTOON|TRAILER|JON|SKIFF|KAYAK|CANOE)\b", title, re.I):
+                continue  # keep motors only, not whole boats that happen to include one
+            category = "outboard"
         url = it.get("itemAffiliateWebUrl") or it.get("itemWebUrl") or ""
         if not url.lower().startswith("http"):
             continue
         out.append({
             "id": "ebay-" + str(it.get("itemId") or url),
             "source": "ebay",
-            "category": "vehicle",
+            "category": category,
             "title": title,
             "year": int(year.group(1)) if year else None,
             "price": bid,
@@ -360,35 +373,47 @@ def fetch_gsa(api_key):
     return transform_gsa(results, datetime.datetime.now(datetime.timezone.utc).date())
 
 
+EBAY_BOAT_CATEGORY = os.environ.get("EBAY_BOAT_CATEGORY", "26429")  # eBay Motors > Boats
+EBAY_BOAT_PAGES = int(os.environ.get("EBAY_BOAT_PAGES", "3"))
+
+
 def fetch_ebay(client_id, secret, campaign):
     token = ebay_token(client_id, secret)
     headers = {"Authorization": "Bearer " + token, "X-EBAY-C-MARKETPLACE-ID": "EBAY_MOTORS_US", "Accept": "application/json"}
     if campaign:
         headers["X-EBAY-C-ENDUSERCTX"] = "affiliateCampaignId=" + campaign
     items, seen = [], set()
-    # pass 1: auctions, pass 2: fixed-price "Buy It Now" cars
-    for buying, sort, fixed in (("AUCTION", "endingSoonest", False), ("FIXED_PRICE", "newlyListed", True)):
+    # (label, search filters, buying option, sort, fixed price?, hint, pages, must succeed?)
+    passes = [
+        ("auctions", {"category_ids": "6001"}, "AUCTION", "endingSoonest", False, None, EBAY_PAGES, True),
+        ("Buy It Now", {"category_ids": "6001"}, "FIXED_PRICE", "newlyListed", True, None, EBAY_PAGES, False),
+        ("boat auctions", {"category_ids": EBAY_BOAT_CATEGORY}, "AUCTION", "endingSoonest", False, "boat", EBAY_BOAT_PAGES, False),
+        ("boats for sale", {"category_ids": EBAY_BOAT_CATEGORY}, "FIXED_PRICE", "newlyListed", True, "boat", EBAY_BOAT_PAGES, False),
+        ("outboard motor auctions", {"q": "outboard motor"}, "AUCTION", "endingSoonest", False, "outboard", 2, False),
+        ("outboard motors for sale", {"q": "outboard motor"}, "FIXED_PRICE", "newlyListed", True, "outboard", 2, False),
+    ]
+    for label, base, buying, sort, fixed, hint, pages, must in passes:
         got = 0
-        for offset in range(0, 50 * EBAY_PAGES, 50):
-            params = urllib.parse.urlencode({"category_ids": "6001", "filter": "buyingOptions:{%s}" % buying,
-                                             "sort": sort, "limit": "50", "offset": str(offset)})
+        for offset in range(0, 50 * pages, 50):
+            p = dict(base)
+            p.update({"filter": "buyingOptions:{%s}" % buying, "sort": sort, "limit": "50", "offset": str(offset)})
             try:
-                resp = http_json("https://api.ebay.com/buy/browse/v1/item_summary/search?" + params, headers)
+                resp = http_json("https://api.ebay.com/buy/browse/v1/item_summary/search?" + urllib.parse.urlencode(p), headers)
             except Exception as e:
-                if not fixed:
-                    raise  # the auction pass is the main one
-                log("eBay Buy It Now search failed (auctions are unaffected): %s" % e)
+                if must:
+                    raise  # the car auction pass is the main one
+                log("eBay %s search failed (other searches are unaffected): %s" % (label, e))
                 break
-            if offset == 0 and not fixed:
+            if offset == 0 and label == "auctions":
                 log("eBay sample locations: %r" % [(it.get("itemLocation") or {}) for it in ((resp or {}).get("itemSummaries") or [])[:4]])
-            for rec in transform_ebay(resp, fixed):
+            for rec in transform_ebay(resp, fixed, hint):
                 if rec["id"] not in seen:  # an auction that also offers Buy It Now stays an auction
                     seen.add(rec["id"])
                     items.append(rec)
                     got += 1
             if len((resp or {}).get("itemSummaries") or []) < 50:
                 break
-        log("eBay %s: %d listings." % ("Buy It Now" if fixed else "auctions", got))
+        log("eBay %s: %d listings." % (label, got))
     return items[:MAX_PER_SOURCE]
 
 

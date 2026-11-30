@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Deal1Cars: Government and eBay Car, Truck and Boat Auctions</title>
-<meta name="description" content="Deal1Cars lists cars, trucks, boats and trailers from government surplus auctions (GSA Auctions) and eBay Motors. Search by type, state, price or distance from your ZIP code. Updated hourly.">
+<meta name="description" content="Deal1Cars lists boats, outboard motors, cars, trucks and trailers from government surplus auctions (GSA Auctions) and eBay Motors. Search by type, state, price or distance from your ZIP code. Updated hourly.">
 <link rel="canonical" href="https://deal1cars.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Deal1Cars: Government and eBay Motors vehicle and boat auctions">
@@ -91,6 +91,10 @@ a { color: var(--accent); }
 .chip small { opacity: .75; margin-left: 4px; }
 
 .featured { margin-top: 22px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.hero-cta .cta { background: #f2b04a; color: #13202a; text-decoration: none; font-weight: 700; padding: 11px 18px; border-radius: 10px; }
+.hero-cta .cta:hover { filter: brightness(1.08); }
+.boatrow h2 { margin: 0; }
 .fhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 12px; }
 .fhead h2 { font-family: var(--font-display); font-size: 22px; margin: 0; }
 .fhead a { font-size: 14px; font-weight: 600; text-decoration: none; }
@@ -172,9 +176,15 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); max-width: 90
   </div>
 
   <section class="hero">
-    <h1>Find your next vehicle or boat at auction</h1>
+    <h1>Find your next boat, outboard motor or vehicle at auction</h1>
     <p>Thousands of Auto listings from around the web in one free and convenient location. Refreshed every hour, and every listing opens on the original site.</p>
     <div class="pills" id="pills"><span>GSA Auctions</span><span>eBay Motors</span><span>Updated hourly</span></div>
+    <div class="hero-cta"><a class="cta" href="?type=boat#find">Browse boats</a><a class="cta" href="?type=outboard#find">Browse outboard motors</a></div>
+  </section>
+
+  <section class="featured boatrow" id="boatrow" aria-label="Boats and outboard motors" hidden>
+    <div class="fhead"><h2>Boats &amp; outboard motors</h2><a href="?type=boat#find">See all boats &rarr;</a></div>
+    <div class="fgrid" id="bgrid"></div>
   </section>
 
   <section class="featured" id="featured" aria-label="Ending soon" hidden>
@@ -213,7 +223,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); max-width: 90
 
   <section class="browse" aria-label="Browse by type and state">
     <h2>Browse by type and state</h2>
-    <ul><!--BROWSE-LINKS--><li><a href="/browse/government-surplus-trucks.html">Government Surplus Trucks</a></li><li><a href="/browse/government-surplus-suvs-and-vans.html">Government Surplus SUVs and Vans</a></li><li><a href="/browse/government-surplus-cars-and-trucks.html">Government Surplus Cars and Trucks</a></li><li><a href="/browse/boats-at-auction.html">Boats</a></li><li><a href="/browse/trailers-at-auction.html">Trailers</a></li><li><a href="/browse/motorcycles-and-atvs-at-auction.html">Motorcycles, ATVs and UTVs</a></li><li><a href="/browse/rvs-and-motorhomes-at-auction.html">RVs and Motorhomes</a></li><li><a href="/browse/heavy-equipment-at-auction.html">Heavy Equipment</a></li><li><a href="/browse/government-surplus-vehicles-alabama.html">Alabama (13)</a></li><li><a href="/browse/government-surplus-vehicles-arizona.html">Arizona (9)</a></li><li><a href="/browse/government-surplus-vehicles-arkansas.html">Arkansas (4)</a></li><li><a href="/browse/government-surplus-vehicles-california.html">California (144)</a></li><li><a href="/browse/government-surplus-vehicles-colorado.html">Colorado (9)</a></li><li><a href="/browse/government-surplus-vehicles-florida.html">Florida (569)</a></li><li><a href="/browse/government-surplus-vehicles-georgia.html">Georgia (10)</a></li><li><a href="/browse/government-surplus-vehicles-illinois.html">Illinois (31)</a></li><li><a href="/browse/government-surplus-vehicles-kansas.html">Kansas (4)</a></li><li><a href="/browse/government-surplus-vehicles-massachusetts.html">Massachusetts (15)</a></li><li><a href="/browse/government-surplus-vehicles-michigan.html">Michigan (22)</a></li><li><a href="/browse/government-surplus-vehicles-mississippi.html">Mississippi (6)</a></li><li><a href="/browse/government-surplus-vehicles-missouri.html">Missouri (9)</a></li><li><a href="/browse/government-surplus-vehicles-new-jersey.html">New Jersey (8)</a></li><li><a href="/browse/government-surplus-vehicles-new-mexico.html">New Mexico (9)</a></li><li><a href="/browse/government-surplus-vehicles-new-york.html">New York (8)</a></li><li><a href="/browse/government-surplus-vehicles-north-carolina.html">North Carolina (38)</a></li><li><a href="/browse/government-surplus-vehicles-ohio.html">Ohio (6)</a></li><li><a href="/browse/government-surplus-vehicles-oklahoma.html">Oklahoma (8)</a></li><li><a href="/browse/government-surplus-vehicles-pennsylvania.html">Pennsylvania (8)</a></li><li><a href="/browse/government-surplus-vehicles-south-carolina.html">South Carolina (7)</a></li><li><a href="/browse/government-surplus-vehicles-south-dakota.html">South Dakota (6)</a></li><li><a href="/browse/government-surplus-vehicles-tennessee.html">Tennessee (6)</a></li><li><a href="/browse/government-surplus-vehicles-texas.html">Texas (19)</a></li><li><a href="/browse/government-surplus-vehicles-utah.html">Utah (46)</a></li><li><a href="/browse/government-surplus-vehicles-virginia.html">Virginia (4)</a></li><li><a href="/browse/government-surplus-vehicles-washington.html">Washington (14)</a></li><li><a href="/browse/government-surplus-vehicles-wisconsin.html">Wisconsin (12)</a></li><!--/BROWSE-LINKS--></ul>
+    <ul><!--BROWSE-LINKS--><li><a href="/browse/government-surplus-trucks.html">Trucks</a></li><li><a href="/browse/government-surplus-suvs-and-vans.html">SUVs and vans</a></li><li><a href="/browse/government-surplus-cars-and-trucks.html">Cars and trucks</a></li><li><a href="/browse/boats-at-auction.html">Boats</a></li><li><a href="/browse/trailers-at-auction.html">Trailers</a></li><li><a href="/browse/motorcycles-and-atvs-at-auction.html">Motorcycles and ATVs</a></li><li><a href="/browse/rvs-and-motorhomes-at-auction.html">RVs and motorhomes</a></li><li><a href="/browse/heavy-equipment-at-auction.html">Heavy equipment</a></li><!--/BROWSE-LINKS--></ul>
   </section>
 
   <section class="tools" aria-label="Free tools">
@@ -228,7 +238,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); max-width: 90
 
   <section class="about" aria-label="About Deal1Cars">
     <h2>Government surplus and eBay Motors auctions, searchable in one place</h2>
-    <p>Deal1Cars gathers vehicle, boat and trailer auctions from <strong>GSA Auctions</strong>, the U.S. government's surplus sales site, and <strong>eBay Motors</strong>. Search by make, model, type, state, price, or distance from your ZIP code, then click through to the original listing to bid.</p>
+    <p>Deal1Cars gathers boat, outboard motor, vehicle and trailer auctions from <strong>GSA Auctions</strong>, the U.S. government's surplus sales site, and <strong>eBay Motors</strong>. Search by make, model, type, state, price, or distance from your ZIP code, then click through to the original listing to bid.</p>
     <p>Government surplus vehicles are often sold by federal agencies after service and can include sedans, trucks, vans, buses, boats and trailers. Condition varies, so read each listing and inspect before you bid.</p>
   </section>
 
@@ -244,7 +254,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); max-width: 90
   var $ = function (id) { return document.getElementById(id); };
   var out = $("out"), countEl = $("count");
   var SRC = { gsa: "GSA Auctions", ebay: "eBay Motors", dealer: "For sale" };
-  var CATS = [["", "All"], ["vehicle", "Cars & trucks"], ["boat", "Boats & motors"], ["trailer", "Trailers"], ["motorcycle", "Motorcycles & ATVs"], ["rv", "RVs"], ["aircraft", "Aircraft"], ["equipment", "Equipment & mowers"]];
+  var CATS = [["", "All"], ["boat", "Boats"], ["outboard", "Outboard motors"], ["vehicle", "Cars & trucks"], ["trailer", "Trailers"], ["motorcycle", "Motorcycles & ATVs"], ["rv", "RVs"], ["aircraft", "Aircraft"], ["equipment", "Equipment & mowers"]];
   var CATNAME = {}; CATS.forEach(function (c) { CATNAME[c[0]] = c[1]; });
   var cat = "";
 
@@ -378,6 +388,19 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); max-width: 90
     $("featured").hidden = false;
   }
 
+  function drawBoats() {
+    var now = Date.now();
+    var live = all.filter(function (l) { var d = endDate(l); return (catOf(l) === "boat" || catOf(l) === "outboard") && l.source !== "dealer" && safeUrl(l.url) && (l.fixed || !d || d.getTime() > now); });
+    if (!live.length) return;
+    live.sort(function (a, b) { var ia = safeUrl(a.image) ? 0 : 1, ib = safeUrl(b.image) ? 0 : 1; if (ia !== ib) return ia - ib; var da = endDate(a), db = endDate(b); return (da ? da.getTime() : 9e15) - (db ? db.getTime() : 9e15); });
+    var pick = [];
+    ["boat", "outboard"].forEach(function (c) { live.filter(function (l) { return catOf(l) === c; }).slice(0, 2).forEach(function (l) { pick.push(l); }); });
+    live.forEach(function (l) { if (pick.length < 4 && pick.indexOf(l) < 0) pick.push(l); });
+    var g = $("bgrid"); g.textContent = "";
+    pick.slice(0, 4).forEach(function (l) { l._mi = null; g.appendChild(buildCard(l)); });
+    $("boatrow").hidden = false;
+  }
+
   function render() {
     out.textContent = "";
     if (!all.length) return;
@@ -467,7 +490,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); max-width: 90
         var stq = (qs.get("state") || "").toUpperCase(); if (stq && states[stq]) $("st").value = stq;
       } catch (e) {}
     }
-    drawChips(); drawFeatured(); render();
+    drawChips(); drawBoats(); drawFeatured(); render();
   }
 
   function onReset() {
