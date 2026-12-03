@@ -48,6 +48,15 @@ def word_re(words):
 
 
 MAKE_RE, BODY_RE, BAD_RE = word_re(MAKES), word_re(BODIES), word_re(BAD)
+
+# Listings whose title or description holds any of these phrases are dropped, whatever the source.
+# To remove more unrelated items, add the words to this list (capital letters not needed).
+JUNK_PHRASES = ["oil can", "oil cans", "glass bottle", "glass bottles", "brochure", "brochures"]
+JUNK_RE = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in JUNK_PHRASES) + r")\b", re.I)
+
+
+def is_junk(rec):
+    return bool(JUNK_RE.search("%s %s" % (rec.get("title") or "", rec.get("desc") or "")))
 CAT_RES = [(c, word_re(w.split())) for c, w in CATS]
 EQUIP_RE = word_re(EQUIP.split())
 YEAR_RE = re.compile(r"\b(19[5-9]\d|20[0-3]\d)\b")
@@ -587,6 +596,11 @@ def main():
     if not any(s.get("ok") for s in sources.values()) and not listings:
         log("Every source failed and there is no earlier data. Leaving %s unchanged." % OUT)
         return 1
+
+    before = len(listings)
+    listings = [l for l in listings if not is_junk(l)]
+    if len(listings) != before:
+        log("Removed %d unrelated listings (oil cans, glass bottles, brochures and similar)." % (before - len(listings)))
 
     try:
         geocode(listings)

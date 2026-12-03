@@ -288,7 +288,9 @@ def main():
         print("No listings.json, nothing to build.")
         return 0
     now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
-    listings = [l for l in data.get("listings", []) if l.get("title") and is_future(l, now)]
+    junk = re.compile(r"\b(?:oil cans?|glass bottles?|brochures?)\b", re.I)
+    listings = [l for l in data.get("listings", []) if l.get("title") and is_future(l, now)
+                and not junk.search("%s %s" % (l.get("title") or "", l.get("desc") or ""))]
     listings.sort(key=parse_end)
     updated = ""
     if data.get("updated"):
