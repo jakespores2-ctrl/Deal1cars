@@ -449,8 +449,8 @@ def fetch_ebay(client_id, secret, campaign):
         ("outboard motors for sale", {"q": "outboard motor"}, "FIXED_PRICE", "newlyListed", True, "outboard", 2, False),
     ]
     cats = resolve_ebay_categories({"Authorization": "Bearer " + token, "Accept": "application/json"})
-    for key, label, hint in (("rv", "RV", "rv"), ("motorcycle", "motorcycle", "motorcycle"), ("powersports", "powersports", "motorcycle"),
-                             ("trailer", "trailer", "trailer"), ("pwc", "personal watercraft", "pwc")):
+    for key, label, hint in (("rv", "RV", "rv"), ("motorcycle", "motorcycle", "motorcycle"), ("pwc", "personal watercraft", "pwc"),
+                             ("powersports", "powersports", "motorcycle"), ("trailer", "trailer", "trailer")):
         if cats.get(key):
             passes.append(("%s auctions" % label, {"category_ids": cats[key]}, "AUCTION", "endingSoonest", False, hint, 2, False))
             passes.append(("%s for sale" % label, {"category_ids": cats[key]}, "FIXED_PRICE", "newlyListed", True, hint, 2, False))
@@ -579,39 +579,7 @@ def load_previous():
         return {}
 
 
-# City open-data lists of vehicles going to auction. This step only LOOKS: when you run the workflow by hand it writes the
-# field names and a few sample rows to the log, so we can see what each list holds. It adds no listings to the site.
-OPENDATA_PROBE = [
-    ("New York City - Vehicle Auction List", "https://data.cityofnewyork.us/resource/ynic-uz5i.json"),
-    ("Seattle - Current Fleet Surplus/Auction List", "https://data.seattle.gov/resource/6gnm-7jex.json"),
-    ("Kansas City - Monthly Car Auction", "https://data.kcmo.org/resource/7wyi-8tqr.json"),
-]
-
-
-def probe_opendata():
-    if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
-        return  # only when run by hand, so the hourly runs stay quiet
-    for name, base in OPENDATA_PROBE:
-        try:
-            rows = http_json(base + "?" + urllib.parse.urlencode({"$limit": "3"}), {"Accept": "application/json"})
-            cnt = http_json(base + "?" + urllib.parse.urlencode({"$select": "count(*)"}), {"Accept": "application/json"})
-            total = (cnt[0] or {}).get("count") if isinstance(cnt, list) and cnt else "?"
-            log("Open data probe: %s | %s rows" % (name, total))
-            if isinstance(rows, list) and rows:
-                log("  fields: %s" % ", ".join(sorted(rows[0].keys())))
-                for r in rows[:3]:
-                    log("  sample: %s" % json.dumps(r, ensure_ascii=False)[:400])
-            else:
-                log("  no rows returned")
-        except Exception as e:
-            log("Open data probe: %s failed (nothing else is affected): %s" % (name, e))
-
-
 def main():
-    try:
-        probe_opendata()
-    except Exception as e:
-        log("Open data probe skipped: %s" % e)
     prev = load_previous()
     prev_items = prev.get("listings") if isinstance(prev.get("listings"), list) else []
     sources, listings = {}, []
