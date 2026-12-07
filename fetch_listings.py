@@ -579,6 +579,28 @@ def load_previous():
         return {}
 
 
+# The page only needs part of each record. Leaving out empty values and fields it never reads keeps listings.json small.
+SLIM_DROP = {"status", "zip", "zip3"}  # used while building the file (locations), never by the page
+SLIM_DESC_MAX = 200
+
+
+def slim(rec):
+    out = {}
+    for k, v in rec.items():
+        if k in SLIM_DROP:
+            continue
+        if v is None or v is False or v == "" or v == []:
+            continue
+        if k == "bids" and not v:
+            continue
+        if k in ("lat", "lon") and isinstance(v, (int, float)):
+            v = round(v, 3)  # about 100 m, plenty for a ZIP radius search
+        if k == "desc" and isinstance(v, str):
+            v = v[:SLIM_DESC_MAX]
+        out[k] = v
+    return out
+
+
 def main():
     prev = load_previous()
     prev_items = prev.get("listings") if isinstance(prev.get("listings"), list) else []
@@ -663,7 +685,7 @@ def main():
         "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "affiliate": bool(campaign and "ebay" in sources and sources["ebay"].get("ok")),
         "sources": sources,
-        "listings": listings,
+        "listings": [slim(l) for l in listings],
     }
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
