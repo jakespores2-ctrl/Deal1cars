@@ -51,7 +51,7 @@ MAKE_RE, BODY_RE, BAD_RE = word_re(MAKES), word_re(BODIES), word_re(BAD)
 
 # Listings whose title or description holds any of these phrases are dropped, whatever the source.
 # To remove more unrelated items, add the words to this list (capital letters not needed).
-JUNK_PHRASES = ["oil can", "oil cans", "glass bottle", "glass bottles", "brochure", "brochures"]
+JUNK_PHRASES = ["oil can", "oil cans", "glass bottle", "glass bottles", "brochure", "brochures", "toy", "toys", "bottle", "bottles", "tin", "tins"]
 JUNK_RE = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in JUNK_PHRASES) + r")\b", re.I)
 
 
