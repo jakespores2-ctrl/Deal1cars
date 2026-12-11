@@ -123,7 +123,7 @@ HEAD_LINKS = ('<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="ico
 BAR = ('<div class="sitebar"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="50" height="50">Deal1Cars</a>'
        '<nav aria-label="Main"><a class="primary" href="/">Auctions</a><span class="sep" aria-hidden="true"></span>'
        '<a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/tax-return.html">Tax Estimate</a>'
-       '<a href="/scientific-calculator.html">Scientific</a></nav></div>')
+       '<a href="/scientific-calculator.html">Calculator</a></nav></div>')
 
 SRC = {"gsa": "GSA Auctions", "ebay": "eBay Motors", "dealer": "For sale"}
 
@@ -271,7 +271,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
            '<!-- AD SPACE: bottom banner. Paste your ad code inside this div. --><div class="ad ad-bottom" aria-label="Advertisement">Ad space</div>'
            '<section class="links"><h2>More ways to browse</h2><ul>%s</ul></section>'
            '<footer>Deal1Cars is an independent site and is not affiliated with GSA, GSA Auctions or eBay. Listing details, prices and end times come from those sites and can change, so confirm on the original listing before you bid. <a href="/privacy-policy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms of Use</a></footer>'
-           '<div class="mobnav"><a href="/">Auctions</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/tax-return.html">Tax Estimate</a><a href="/scientific-calculator.html">Scientific</a></div></div></body></html>') % (
+           '<div class="mobnav"><a href="/">Auctions</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/tax-return.html">Tax Estimate</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
         e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS, BAR, e(h1.split(":")[0]), e(h1),
         "".join('<p class="lead">%s</p>' % e(p) for p in intro), more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
