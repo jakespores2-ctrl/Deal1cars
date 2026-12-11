@@ -479,6 +479,86 @@ def fetch_ebay(client_id, secret, campaign):
     return items[:MAX_PER_SOURCE]
 
 
+# ---- State top-up ---------------------------------------------------------------------------
+# eBay has no "state" search filter, so for any state with fewer than STATE_MIN listings we search
+# around a ZIP code in that state (local pickup within a radius). It is a best effort: a state with
+# little for sale on eBay can still end up short, and nothing is made up to fill the gap.
+STATE_MIN = int(os.environ.get("EBAY_STATE_MIN", "30"))
+FILL_MAX_CALLS = int(os.environ.get("EBAY_FILL_MAX_CALLS", "120"))  # most extra eBay calls per run
+FILL_RADIUS = os.environ.get("EBAY_FILL_RADIUS", "100")             # miles around the ZIP
+STATE_ZIPS = {
+    "AL": "35203", "AK": "99501", "AZ": "85004", "AR": "72201", "CA": "93721", "CO": "80202", "CT": "06103",
+    "DE": "19901", "DC": "20001", "FL": "32801", "GA": "30303", "HI": "96813", "ID": "83702", "IL": "62701",
+    "IN": "46204", "IA": "50309", "KS": "67202", "KY": "40202", "LA": "70801", "ME": "04101", "MD": "21201",
+    "MA": "02108", "MI": "48933", "MN": "55401", "MS": "39201", "MO": "65101", "MT": "59101", "NE": "68102",
+    "NV": "89101", "NH": "03301", "NJ": "08608", "NM": "87102", "NY": "12207", "NC": "27601", "ND": "58501",
+    "OH": "43215", "OK": "73102", "OR": "97204", "PA": "17101", "RI": "02903", "SC": "29201", "SD": "57104",
+    "TN": "37203", "TX": "78701", "UT": "84101", "VT": "05602", "VA": "23219", "WA": "98101", "WV": "25301",
+    "WI": "53703", "WY": "82001",
+}
+
+
+def fill_states(client_id, secret, campaign, listings):
+    """Return extra eBay listings for states that are below STATE_MIN. Never raises."""
+    try:
+        token = ebay_token(client_id, secret)
+    except Exception as e:
+        log("State top-up skipped (eBay sign-in failed): %s" % e)
+        return []
+    headers = {"Authorization": "Bearer " + token, "X-EBAY-C-MARKETPLACE-ID": "EBAY_MOTORS_US", "Accept": "application/json"}
+    if campaign:
+        headers["X-EBAY-C-ENDUSERCTX"] = "affiliateCampaignId=" + campaign
+    counts = {}
+    for l in listings:
+        st = (l.get("state") or "").strip().upper()
+        if st:
+            counts[st] = counts.get(st, 0) + 1
+    seen = {l.get("id") for l in listings}
+    names = sorted(STATE_ZIPS)
+    turn = datetime.datetime.now(datetime.timezone.utc).hour  # rotate ties so the same states are not always last in line
+    order = sorted((st for st in names if counts.get(st, 0) < STATE_MIN),
+                   key=lambda s: (counts.get(s, 0), (names.index(s) - turn * 2) % len(names)))
+    if not order:
+        log("State top-up: every state already has %d or more listings." % STATE_MIN)
+        return []
+    log("State top-up: %d states are below %d listings (fewest first: %s)." % (
+        len(order), STATE_MIN, ", ".join("%s %d" % (s, counts.get(s, 0)) for s in order[:8])))
+    combos = [("cars", "6001", "AUCTION", "endingSoonest", False, None),
+              ("cars", "6001", "FIXED_PRICE", "newlyListed", True, None),
+              ("boats", EBAY_BOAT_CATEGORY, "AUCTION", "endingSoonest", False, "boat"),
+              ("boats", EBAY_BOAT_CATEGORY, "FIXED_PRICE", "newlyListed", True, "boat")]
+    extra, calls, errors = [], 0, 0
+    for st in order:
+        if counts.get(st, 0) >= STATE_MIN:
+            continue  # earlier searches nearby already covered it
+        for label, cat, buying, sort, fixed, hint in combos:
+            if calls >= FILL_MAX_CALLS or errors >= 3:
+                break
+            filt = ("buyingOptions:{%s},deliveryOptions:{SELLER_ARRANGED_LOCAL_PICKUP},pickupCountry:US,"
+                    "pickupPostalCode:%s,pickupRadius:%s,pickupRadiusUnit:mi") % (buying, STATE_ZIPS[st], FILL_RADIUS)
+            p = {"category_ids": cat, "filter": filt, "sort": sort, "limit": "50"}
+            calls += 1
+            try:
+                resp = http_json("https://api.ebay.com/buy/browse/v1/item_summary/search?" + urllib.parse.urlencode(p), headers)
+            except Exception as e:
+                errors += 1
+                log("State top-up search failed (%s %s %s): %s" % (st, label, buying, e))
+                continue
+            for rec in transform_ebay(resp, fixed, hint):
+                if rec["id"] not in seen and not is_junk(rec):
+                    seen.add(rec["id"])
+                    extra.append(rec)
+                    s2 = (rec.get("state") or "").upper()
+                    if s2:
+                        counts[s2] = counts.get(s2, 0) + 1
+        if calls >= FILL_MAX_CALLS or errors >= 3:
+            break
+    short = sorted(s for s in STATE_ZIPS if counts.get(s, 0) < STATE_MIN)
+    log("State top-up: %d extra listings from %d calls. Still under %d: %s" % (
+        len(extra), calls, STATE_MIN, ", ".join("%s %d" % (s, counts.get(s, 0)) for s in short) or "none"))
+    return extra
+
+
 GEO_FILE = os.environ.get("GEO_CACHE_FILE", "geo_cache.json")
 MAX_NEW_GEO = 400
 
@@ -681,6 +761,14 @@ def main():
         geocode(listings)
     except Exception as e:
         log("Location lookup skipped: %s" % e)
+    if cid and sec and sources.get("ebay", {}).get("ok") and STATE_MIN > 0:
+        try:
+            more = fill_states(cid, sec, campaign, listings)
+            if more:
+                listings.extend(more)
+                geocode(listings)
+        except Exception as e:
+            log("State top-up skipped: %s" % e)
     doc = {
         "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "affiliate": bool(campaign and "ebay" in sources and sources["ebay"].get("ok")),
