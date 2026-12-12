@@ -10,11 +10,12 @@
 <title>Deal1Cars: Car, Truck and Boat Auctions</title>
 <meta name="description" content="Deal1Cars lists boats, outboard motors, cars, trucks and trailers from government surplus auctions (GSA Auctions) and eBay Motors. Search by type, state, price or distance from your ZIP code. Updated hourly.">
 <link rel="canonical" href="https://deal1cars.com/">
+<meta property="og:site_name" content="DEAL1CARS.COM">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Deal1Cars: Car, Truck and Boat Auctions">
 <meta property="og:description" content="Search vehicles and boats from GSA Auctions and eBay Motors in one place, updated hourly.">
 <meta property="og:url" content="https://deal1cars.com/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Deal1Cars","alternateName":["Deal 1 Cars","deal1cars.com"],"url":"https://deal1cars.com/","description":"Vehicle and boat auction listings from GSA Auctions and eBay Motors, with free car calculators."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"DEAL1CARS.COM","alternateName":["Deal1Cars","Deal 1 Cars","deal1cars.com"],"url":"https://deal1cars.com/","description":"Vehicle and boat auction listings from GSA Auctions and eBay Motors, with free car calculators."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://i.ebayimg.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
@@ -76,6 +77,9 @@ a { color: var(--accent); }
 .row { display: grid; gap: 10px; }
 .row.r1 { grid-template-columns: 2fr 1fr 1fr auto; align-items: end; }
 .row.r3 { grid-template-columns: repeat(4, 1fr); margin-top: 12px; }
+.row.rx { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; row-gap: 12px; }
+.btn.wide { width: 100%; padding: 11px 14px; }
+.chips:empty { display: none; }
 .panel label { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
 .panel input, .panel select { width: 100%; min-width: 0; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; }
 .panel input:focus, .panel select:focus { border-color: var(--accent); }
@@ -150,7 +154,7 @@ a { color: var(--accent); }
 .tool span { color: var(--muted); font-size: 13px; }
 footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); max-width: 90ch; }
 
-@media (max-width: 860px) { .row.r1 { grid-template-columns: 1fr 1fr; } .row.r1 .kw { grid-column: 1 / -1; } .row.r3 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) { .row.rx { grid-template-columns: 1fr 1fr; } .row.r1 { grid-template-columns: 1fr 1fr; } .row.r1 .kw { grid-column: 1 / -1; } .row.r3 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) {
   .sitebar nav { display: none; }
   .sitebar { justify-content: center; padding: 14px; }
@@ -159,7 +163,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); max-width: 90
   .fgrid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 8px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
   .fgrid .card { flex: 0 0 78%; scroll-snap-align: start; }
 }
-@media (max-width: 480px) { .resetrow .btn { width: 100%; } .row.r1 { grid-template-columns: 1fr; } .hero { padding: 16px 16px 16px; } }
+@media (max-width: 480px) { .row.rx { grid-template-columns: 1fr; } .resetrow .btn { width: 100%; } .row.r1 { grid-template-columns: 1fr; } .hero { padding: 16px 16px 16px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .affnote{font-size:12.5px;color:var(--muted);margin:0 0 8px}.affnote a{color:var(--accent)}
 
@@ -188,6 +192,15 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
 .dgo { display: block; text-align: center; padding: 13px; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font-weight: 600; text-decoration: none; }
 .dgo:hover { filter: brightness(1.1); }
 .dnote { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+
+/* Christmas decor: string lights along the top of the banner, a little snow, a Santa hat on the logo, and the greeting */
+.hero { padding-top: 34px; }
+.hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 34px; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='34'><path d='M0 4 Q60 16 120 4' stroke='%23102f2d' stroke-width='1.6' fill='none'/><ellipse cx='15' cy='13.6' rx='3.6' ry='5.2' fill='%23e8423f'/><ellipse cx='45' cy='16.6' rx='3.6' ry='5.2' fill='%23f2b04a'/><ellipse cx='75' cy='16.6' rx='3.6' ry='5.2' fill='%233fc1b2'/><ellipse cx='105' cy='13.6' rx='3.6' ry='5.2' fill='%23ffffff'/></svg>") repeat-x left top; pointer-events: none; }
+.merry { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: .04em; color: #f2b04a; margin: 0 0 4px; }
+.hero { background-image: radial-gradient(circle at 8% 62%, rgba(255,255,255,.6) 0 2px, transparent 3px), radial-gradient(circle at 21% 80%, rgba(255,255,255,.45) 0 1.5px, transparent 2.5px), radial-gradient(circle at 37% 55%, rgba(255,255,255,.5) 0 2px, transparent 3px), radial-gradient(circle at 52% 85%, rgba(255,255,255,.4) 0 1.5px, transparent 2.5px), radial-gradient(circle at 66% 58%, rgba(255,255,255,.55) 0 2px, transparent 3px), radial-gradient(circle at 79% 82%, rgba(255,255,255,.45) 0 1.5px, transparent 2.5px), radial-gradient(circle at 92% 60%, rgba(255,255,255,.6) 0 2px, transparent 3px), radial-gradient(900px 300px at 85% -20%, rgba(255,255,255,.14), transparent 60%), linear-gradient(135deg, var(--hero-a), var(--hero-b)); }
+.sitebar .brand { position: relative; }
+.sitebar .brand::before { content: ""; position: absolute; left: -8px; top: -13px; width: 32px; height: 26px; transform: rotate(-14deg); pointer-events: none; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 62'><path d='M6 46 Q30 -26 84 22 L92 40 Z' fill='%23e8423f'/><rect x='0' y='36' width='96' height='22' rx='11' fill='%23fff'/><circle cx='88' cy='20' r='12' fill='%23fff'/></svg>") no-repeat center / contain; }
+@media (max-width: 640px) { .sitebar .brand::before { left: -8px; top: -14px; width: 38px; height: 31px; } }
 </style>
 </head>
 <body>
@@ -204,6 +217,7 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
   </div>
 
   <section class="hero">
+    <div class="merry">Merry Christmas from Deal1Cars!</div>
     <h1>Find your next boat, outboard motor or vehicle at auction</h1>
     <p>Thousands of Auto listings from around the web in one free and convenient location. Refreshed every hour, and every listing opens on the original site.</p>
     <div class="hero-cta"><a class="cta" href="?type=boat#find">Browse boats</a><a class="cta" href="?type=outboard#find">Browse outboard motors</a></div>
@@ -220,20 +234,18 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
   </section>
 
   <section class="panel" id="find" aria-label="Search listings">
-    <div class="row r1">
-      <div class="kw"><label for="q">Search</label><input id="q" type="search" placeholder="Make, model, year, keyword" autocomplete="off"></div>
-      <div><label for="zip">Near ZIP code</label><input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 90210" autocomplete="postal-code"></div>
-      <div><label for="rad">Within</label><select id="rad"><option value="25">25 miles</option><option value="50">50 miles</option><option value="100" selected>100 miles</option><option value="250">250 miles</option><option value="500">500 miles</option></select></div>
-      <div><button class="btn" id="loc" type="button">Use my location</button></div>
-    </div>
-    <div class="area-note" id="areanote" aria-live="polite"></div>
-    <div class="chips" id="chips" role="group" aria-label="Type"></div>
-    <div class="row r3">
-      <div><label for="src">Source</label><select id="src"><option value="">All sources</option><option value="gsa">GSA Auctions</option><option value="ebay">eBay Motors</option><option value="dealer">Dealers (for sale)</option><option value="auction">Auctions only</option><option value="fixed">For sale only (Buy It Now, dealers)</option></select></div>
+    <div hidden><input id="q" type="hidden"><select id="src"><option value="">All sources</option></select></div>
+    <div class="row rx">
       <div><label for="st">State</label><select id="st"><option value="">All states</option></select></div>
       <div><label for="max">Max price</label><input id="max" type="number" min="0" step="500" inputmode="numeric" placeholder="No limit"></div>
       <div><label for="sort">Sort by</label><select id="sort"><option value="mix">Mixed (shuffled)</option><option value="end">Ending soonest</option><option value="near" id="optnear" hidden>Nearest first</option><option value="pl">Price: low to high</option><option value="ph">Price: high to low</option><option value="yr">Newest model year</option></select></div>
+      <div><label for="zip">Near ZIP code</label><input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 90210" autocomplete="postal-code"></div>
+      <div><label for="rad">Within</label><select id="rad"><option value="25">25 miles</option><option value="50">50 miles</option><option value="100" selected>100 miles</option><option value="250">250 miles</option><option value="500">500 miles</option></select></div>
+      <div><button class="btn wide" id="loc" type="button">Use my location</button></div>
+      <div><button class="btn solid wide" id="go" type="button">Search</button></div>
     </div>
+    <div class="area-note" id="areanote" aria-live="polite"></div>
+    <div class="chips" id="chips" role="group" aria-label="Type filter"></div>
     <div class="resetrow"><button class="btn" id="reset" type="button">Reset search &amp; refresh listings</button></div>
   </section>
 
@@ -250,7 +262,7 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
 
   <section class="browse" aria-label="Browse by type and state">
     <h2>Browse by type and state</h2>
-    <ul><!--BROWSE-LINKS--><li><a href="/browse/government-surplus-trucks.html">Government Surplus Trucks</a></li><li><a href="/browse/government-surplus-suvs-and-vans.html">Government Surplus SUVs and Vans</a></li><li><a href="/browse/government-surplus-cars-and-trucks.html">Government Surplus Cars and Trucks</a></li><li><a href="/browse/boats-at-auction.html">Boats</a></li><li><a href="/browse/outboard-motors-at-auction.html">Outboard Motors</a></li><li><a href="/browse/trailers-at-auction.html">Trailers</a></li><li><a href="/browse/motorcycles-and-atvs-at-auction.html">Motorcycles, ATVs and UTVs</a></li><li><a href="/browse/rvs-and-motorhomes-at-auction.html">RVs and Motorhomes</a></li><li><a href="/browse/heavy-equipment-at-auction.html">Heavy Equipment</a></li><li><a href="/browse/government-surplus-vehicles-alabama.html">Alabama (69)</a></li><li><a href="/browse/government-surplus-vehicles-alaska.html">Alaska (8)</a></li><li><a href="/browse/government-surplus-vehicles-arizona.html">Arizona (131)</a></li><li><a href="/browse/government-surplus-vehicles-arkansas.html">Arkansas (68)</a></li><li><a href="/browse/government-surplus-vehicles-california.html">California (197)</a></li><li><a href="/browse/government-surplus-vehicles-colorado.html">Colorado (95)</a></li><li><a href="/browse/government-surplus-vehicles-connecticut.html">Connecticut (52)</a></li><li><a href="/browse/government-surplus-vehicles-delaware.html">Delaware (9)</a></li><li><a href="/browse/government-surplus-vehicles-florida.html">Florida (255)</a></li><li><a href="/browse/government-surplus-vehicles-georgia.html">Georgia (98)</a></li><li><a href="/browse/government-surplus-vehicles-hawaii.html">Hawaii (15)</a></li><li><a href="/browse/government-surplus-vehicles-idaho.html">Idaho (36)</a></li><li><a href="/browse/government-surplus-vehicles-illinois.html">Illinois (89)</a></li><li><a href="/browse/government-surplus-vehicles-indiana.html">Indiana (131)</a></li><li><a href="/browse/government-surplus-vehicles-iowa.html">Iowa (72)</a></li><li><a href="/browse/government-surplus-vehicles-kansas.html">Kansas (68)</a></li><li><a href="/browse/government-surplus-vehicles-kentucky.html">Kentucky (30)</a></li><li><a href="/browse/government-surplus-vehicles-louisiana.html">Louisiana (67)</a></li><li><a href="/browse/government-surplus-vehicles-maine.html">Maine (11)</a></li><li><a href="/browse/government-surplus-vehicles-maryland.html">Maryland (95)</a></li><li><a href="/browse/government-surplus-vehicles-massachusetts.html">Massachusetts (143)</a></li><li><a href="/browse/government-surplus-vehicles-michigan.html">Michigan (69)</a></li><li><a href="/browse/government-surplus-vehicles-minnesota.html">Minnesota (113)</a></li><li><a href="/browse/government-surplus-vehicles-mississippi.html">Mississippi (30)</a></li><li><a href="/browse/government-surplus-vehicles-missouri.html">Missouri (51)</a></li><li><a href="/browse/government-surplus-vehicles-montana.html">Montana (15)</a></li><li><a href="/browse/government-surplus-vehicles-nebraska.html">Nebraska (70)</a></li><li><a href="/browse/government-surplus-vehicles-nevada.html">Nevada (46)</a></li><li><a href="/browse/government-surplus-vehicles-new-hampshire.html">New Hampshire (55)</a></li><li><a href="/browse/government-surplus-vehicles-new-jersey.html">New Jersey (130)</a></li><li><a href="/browse/government-surplus-vehicles-new-mexico.html">New Mexico (47)</a></li><li><a href="/browse/government-surplus-vehicles-new-york.html">New York (139)</a></li><li><a href="/browse/government-surplus-vehicles-north-carolina.html">North Carolina (87)</a></li><li><a href="/browse/government-surplus-vehicles-north-dakota.html">North Dakota (6)</a></li><li><a href="/browse/government-surplus-vehicles-ohio.html">Ohio (50)</a></li><li><a href="/browse/government-surplus-vehicles-oklahoma.html">Oklahoma (91)</a></li><li><a href="/browse/government-surplus-vehicles-oregon.html">Oregon (92)</a></li><li><a href="/browse/government-surplus-vehicles-pennsylvania.html">Pennsylvania (87)</a></li><li><a href="/browse/government-surplus-vehicles-rhode-island.html">Rhode Island (21)</a></li><li><a href="/browse/government-surplus-vehicles-south-carolina.html">South Carolina (41)</a></li><li><a href="/browse/government-surplus-vehicles-south-dakota.html">South Dakota (57)</a></li><li><a href="/browse/government-surplus-vehicles-tennessee.html">Tennessee (121)</a></li><li><a href="/browse/government-surplus-vehicles-texas.html">Texas (235)</a></li><li><a href="/browse/government-surplus-vehicles-utah.html">Utah (88)</a></li><li><a href="/browse/government-surplus-vehicles-vermont.html">Vermont (10)</a></li><li><a href="/browse/government-surplus-vehicles-virginia.html">Virginia (104)</a></li><li><a href="/browse/government-surplus-vehicles-washington.html">Washington (33)</a></li><li><a href="/browse/government-surplus-vehicles-west-virginia.html">West Virginia (16)</a></li><li><a href="/browse/government-surplus-vehicles-wisconsin.html">Wisconsin (45)</a></li><li><a href="/browse/government-surplus-vehicles-wyoming.html">Wyoming (5)</a></li><!--/BROWSE-LINKS--></ul>
+    <ul><!--BROWSE-LINKS--><li><a href="/browse/government-surplus-trucks.html">Trucks</a></li><li><a href="/browse/government-surplus-suvs-and-vans.html">SUVs and vans</a></li><li><a href="/browse/government-surplus-cars-and-trucks.html">Cars and trucks</a></li><li><a href="/browse/boats-at-auction.html">Boats</a></li><li><a href="/browse/trailers-at-auction.html">Trailers</a></li><li><a href="/browse/motorcycles-and-atvs-at-auction.html">Motorcycles and ATVs</a></li><li><a href="/browse/rvs-and-motorhomes-at-auction.html">RVs and motorhomes</a></li><li><a href="/browse/heavy-equipment-at-auction.html">Heavy equipment</a></li><!--/BROWSE-LINKS--></ul>
   </section>
 
   <section class="tools" aria-label="Free tools">
@@ -378,17 +390,15 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
     return out2;
   }
 
+  // The type buttons are gone from the search panel. A type chosen from a "Browse boats" link shows as one pill you can click to clear.
   function drawChips() {
-    var counts = {}; all.forEach(function (l) { counts[catOf(l)] = (counts[catOf(l)] || 0) + 1; });
     var box = $("chips"); box.textContent = "";
-    CATS.forEach(function (c) {
-      var n = c[0] === "" ? all.length : (counts[c[0]] || 0);
-      if (c[0] !== "" && !n) return;
-      var b = el("button", "chip", c[1]); b.type = "button"; b.setAttribute("aria-pressed", String(cat === c[0]));
-      b.appendChild(el("small", null, n.toLocaleString("en-US")));
-      b.onclick = function () { cat = c[0]; shown = PAGE; drawChips(); render(); };
-      box.appendChild(b);
-    });
+    if (!cat) return;
+    var name = cat; CATS.forEach(function (c) { if (c[0] === cat) name = c[1]; });
+    var b = el("button", "chip", "Showing " + name + " only \u00d7"); b.type = "button"; b.setAttribute("aria-pressed", "true");
+    b.setAttribute("aria-label", "Showing " + name + " only. Click to show all types.");
+    b.onclick = function () { cat = ""; shown = PAGE; drawChips(); render(); };
+    box.appendChild(b);
   }
 
   // Full-screen detail view. Uses only what is already in listings.json.
@@ -587,6 +597,14 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
       $("rad").addEventListener("change", function () { if (me) { setNote("Showing listings within " + $("rad").value + " miles."); } shown = PAGE; render(); });
       $("zip").addEventListener("input", onZip);
       $("loc").addEventListener("click", onLoc);
+      function doSearch() {
+        var z = $("zip").value.trim();
+        if (/^\d{5}$/.test(z) && !me) onZip();
+        shown = PAGE; render();
+        var st = $("status"); if (st && st.scrollIntoView) st.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      $("go").addEventListener("click", doSearch);
+      ["zip", "max"].forEach(function (id) { $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doSearch(); } }); });
       $("reset").addEventListener("click", onReset);
       try {
         var qs = new URLSearchParams(location.search);
