@@ -262,7 +262,7 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
 
   <section class="browse" aria-label="Browse by type and state">
     <h2>Browse by type and state</h2>
-    <ul><!--BROWSE-LINKS--><li><a href="/browse/government-surplus-trucks.html">Government Surplus Trucks</a></li><li><a href="/browse/government-surplus-suvs-and-vans.html">Government Surplus SUVs and Vans</a></li><li><a href="/browse/government-surplus-cars-and-trucks.html">Government Surplus Cars and Trucks</a></li><li><a href="/browse/boats-at-auction.html">Boats</a></li><li><a href="/browse/outboard-motors-at-auction.html">Outboard Motors</a></li><li><a href="/browse/trailers-at-auction.html">Trailers</a></li><li><a href="/browse/motorcycles-and-atvs-at-auction.html">Motorcycles, ATVs and UTVs</a></li><li><a href="/browse/rvs-and-motorhomes-at-auction.html">RVs and Motorhomes</a></li><li><a href="/browse/heavy-equipment-at-auction.html">Heavy Equipment</a></li><li><a href="/browse/government-surplus-vehicles-alabama.html">Alabama (68)</a></li><li><a href="/browse/government-surplus-vehicles-alaska.html">Alaska (8)</a></li><li><a href="/browse/government-surplus-vehicles-arizona.html">Arizona (27)</a></li><li><a href="/browse/government-surplus-vehicles-arkansas.html">Arkansas (65)</a></li><li><a href="/browse/government-surplus-vehicles-california.html">California (143)</a></li><li><a href="/browse/government-surplus-vehicles-colorado.html">Colorado (85)</a></li><li><a href="/browse/government-surplus-vehicles-connecticut.html">Connecticut (42)</a></li><li><a href="/browse/government-surplus-vehicles-delaware.html">Delaware (15)</a></li><li><a href="/browse/government-surplus-vehicles-florida.html">Florida (193)</a></li><li><a href="/browse/government-surplus-vehicles-georgia.html">Georgia (95)</a></li><li><a href="/browse/government-surplus-vehicles-hawaii.html">Hawaii (12)</a></li><li><a href="/browse/government-surplus-vehicles-idaho.html">Idaho (33)</a></li><li><a href="/browse/government-surplus-vehicles-illinois.html">Illinois (58)</a></li><li><a href="/browse/government-surplus-vehicles-indiana.html">Indiana (125)</a></li><li><a href="/browse/government-surplus-vehicles-iowa.html">Iowa (69)</a></li><li><a href="/browse/government-surplus-vehicles-kansas.html">Kansas (63)</a></li><li><a href="/browse/government-surplus-vehicles-kentucky.html">Kentucky (20)</a></li><li><a href="/browse/government-surplus-vehicles-louisiana.html">Louisiana (62)</a></li><li><a href="/browse/government-surplus-vehicles-maine.html">Maine (10)</a></li><li><a href="/browse/government-surplus-vehicles-maryland.html">Maryland (75)</a></li><li><a href="/browse/government-surplus-vehicles-massachusetts.html">Massachusetts (125)</a></li><li><a href="/browse/government-surplus-vehicles-michigan.html">Michigan (63)</a></li><li><a href="/browse/government-surplus-vehicles-minnesota.html">Minnesota (114)</a></li><li><a href="/browse/government-surplus-vehicles-mississippi.html">Mississippi (26)</a></li><li><a href="/browse/government-surplus-vehicles-missouri.html">Missouri (109)</a></li><li><a href="/browse/government-surplus-vehicles-montana.html">Montana (13)</a></li><li><a href="/browse/government-surplus-vehicles-nebraska.html">Nebraska (68)</a></li><li><a href="/browse/government-surplus-vehicles-nevada.html">Nevada (57)</a></li><li><a href="/browse/government-surplus-vehicles-new-hampshire.html">New Hampshire (40)</a></li><li><a href="/browse/government-surplus-vehicles-new-jersey.html">New Jersey (86)</a></li><li><a href="/browse/government-surplus-vehicles-new-mexico.html">New Mexico (41)</a></li><li><a href="/browse/government-surplus-vehicles-new-york.html">New York (127)</a></li><li><a href="/browse/government-surplus-vehicles-north-carolina.html">North Carolina (118)</a></li><li><a href="/browse/government-surplus-vehicles-north-dakota.html">North Dakota (7)</a></li><li><a href="/browse/government-surplus-vehicles-ohio.html">Ohio (222)</a></li><li><a href="/browse/government-surplus-vehicles-oklahoma.html">Oklahoma (66)</a></li><li><a href="/browse/government-surplus-vehicles-oregon.html">Oregon (28)</a></li><li><a href="/browse/government-surplus-vehicles-pennsylvania.html">Pennsylvania (79)</a></li><li><a href="/browse/government-surplus-vehicles-rhode-island.html">Rhode Island (11)</a></li><li><a href="/browse/government-surplus-vehicles-south-carolina.html">South Carolina (31)</a></li><li><a href="/browse/government-surplus-vehicles-south-dakota.html">South Dakota (57)</a></li><li><a href="/browse/government-surplus-vehicles-tennessee.html">Tennessee (28)</a></li><li><a href="/browse/government-surplus-vehicles-texas.html">Texas (272)</a></li><li><a href="/browse/government-surplus-vehicles-utah.html">Utah (91)</a></li><li><a href="/browse/government-surplus-vehicles-vermont.html">Vermont (11)</a></li><li><a href="/browse/government-surplus-vehicles-virginia.html">Virginia (211)</a></li><li><a href="/browse/government-surplus-vehicles-washington.html">Washington (103)</a></li><li><a href="/browse/government-surplus-vehicles-west-virginia.html">West Virginia (14)</a></li><li><a href="/browse/government-surplus-vehicles-wisconsin.html">Wisconsin (50)</a></li><li><a href="/browse/government-surplus-vehicles-wyoming.html">Wyoming (5)</a></li><!--/BROWSE-LINKS--></ul>
+    <ul><!--BROWSE-LINKS--><li><a href="/browse/government-surplus-trucks.html">Trucks</a></li><li><a href="/browse/government-surplus-suvs-and-vans.html">SUVs and vans</a></li><li><a href="/browse/government-surplus-cars-and-trucks.html">Cars and trucks</a></li><li><a href="/browse/boats-at-auction.html">Boats</a></li><li><a href="/browse/trailers-at-auction.html">Trailers</a></li><li><a href="/browse/motorcycles-and-atvs-at-auction.html">Motorcycles and ATVs</a></li><li><a href="/browse/rvs-and-motorhomes-at-auction.html">RVs and motorhomes</a></li><li><a href="/browse/heavy-equipment-at-auction.html">Heavy equipment</a></li><!--/BROWSE-LINKS--></ul>
   </section>
 
   <section class="tools" aria-label="Free tools">
@@ -485,6 +485,27 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
     }
   }
 
+  // Home page rows only show listings whose photo really loads. Try the first few candidates and keep the ones that work.
+  var rowSeq = { feat: 0, boat: 0 };
+  function photoOk(url, cb) {
+    var done = false, im = new Image(), t = setTimeout(function () { fin(false); }, 6000);
+    function fin(v) { if (done) return; done = true; clearTimeout(t); cb(v); }
+    im.onload = function () { fin(im.naturalWidth >= 20); };
+    im.onerror = function () { fin(false); };
+    im.referrerPolicy = "no-referrer"; im.src = url;
+  }
+  function pickLoadable(cands, n, cb) {
+    cands = cands.slice(0, 12);
+    var ok = [], left = cands.length;
+    if (!left) { cb([]); return; }
+    cands.forEach(function (l, i) {
+      photoOk(safeUrl(l.image), function (v) {
+        ok[i] = v;
+        if (--left === 0) cb(cands.filter(function (_, j) { return ok[j]; }).slice(0, n));
+      });
+    });
+  }
+
   function drawFeatured() {
     var now = Date.now();
     var live = all.filter(function (l) { var d = endDate(l); return l.source !== "dealer" && !l.fixed && safeUrl(l.url) && (!d || d.getTime() > now); });
@@ -492,11 +513,14 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
     var withImg = live.filter(function (l) { return safeUrl(l.image); });
     var pool = withImg, pick = [];  // home page rows only show listings that have a photo
     ["gsa", "ebay"].forEach(function (src) { pool.filter(function (l) { return l.source === src; }).slice(0, 2).forEach(function (l) { pick.push(l); }); });
-    pool.forEach(function (l) { if (pick.length < 4 && pick.indexOf(l) < 0) pick.push(l); });
-    if (!pick.length) return;
-    var g = $("fgrid"); g.textContent = "";
-    pick.slice(0, 4).forEach(function (l) { l._mi = null; g.appendChild(buildCard(l)); });
-    $("featured").hidden = false;
+    pool.forEach(function (l) { if (pick.length < 12 && pick.indexOf(l) < 0) pick.push(l); });
+    var seq = ++rowSeq.feat;
+    pickLoadable(pick, 4, function (good) {
+      if (seq !== rowSeq.feat) return;
+      var g = $("fgrid"); g.textContent = "";
+      good.forEach(function (l) { l._mi = null; g.appendChild(buildCard(l)); });
+      $("featured").hidden = !good.length;
+    });
   }
 
   // Words that mean a listing is a part, book or photo rather than a boat or motor. Only the home page boat row uses this.
@@ -507,11 +531,13 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
     var live = all.filter(function (l) { var d = endDate(l); return catOf(l) === "boat" && l.source !== "dealer" && !BOATROW_SKIP.test((l.title || "") + " " + (l.desc || "")) && safeUrl(l.url) && safeUrl(l.image) && (l.fixed || !d || d.getTime() > now); });
     if (!live.length) return;
     live.sort(function (a, b) { var da = endDate(a), db = endDate(b); return (da ? da.getTime() : 9e15) - (db ? db.getTime() : 9e15); });
-    var pick = [];
-    live.forEach(function (l) { if (pick.length < 4) pick.push(l); });
-    var g = $("bgrid"); g.textContent = "";
-    pick.slice(0, 4).forEach(function (l) { l._mi = null; g.appendChild(buildCard(l)); });
-    $("boatrow").hidden = false;
+    var seq = ++rowSeq.boat;
+    pickLoadable(live, 4, function (good) {
+      if (seq !== rowSeq.boat) return;
+      var g = $("bgrid"); g.textContent = "";
+      good.forEach(function (l) { l._mi = null; g.appendChild(buildCard(l)); });
+      $("boatrow").hidden = !good.length;
+    });
   }
 
   function render() {
