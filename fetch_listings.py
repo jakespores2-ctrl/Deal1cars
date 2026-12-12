@@ -147,7 +147,11 @@ def lower_keys(d):
     return {str(k).lower(): v for k, v in d.items()} if isinstance(d, dict) else {}
 
 
+GSA_OTHER = []  # GSA lots that are not vehicles (tools, parts and so on); the Tools & Parts page uses them
+
+
 def transform_gsa(results, today):
+    del GSA_OTHER[:]
     out, seen, rejected = [], set(), []
     for r in results or []:
         r = lower_keys(r)
@@ -157,6 +161,7 @@ def transform_gsa(results, today):
         cat = classify(name, desc)
         if not cat:
             rejected.append(name)
+            GSA_OTHER.append(r)
             continue
         end = (r.get("aucenddt") or "").strip()[:10]
         if end and end < today.isoformat():
@@ -559,6 +564,137 @@ def fill_states(client_id, secret, campaign, listings):
     return extra
 
 
+# ---- Tools & Parts page data ----------------------------------------------------------------
+# Kept apart from listings.json: a separate file, so a problem here can never affect the vehicle listings.
+PARTS_FILE = os.environ.get("PARTS_FILE", "browse/parts-data.json")
+TOOLS_CATEGORY = os.environ.get("EBAY_TOOLS_CATEGORY", "631")        # eBay > Home & Garden > Tools & Workshop Equipment
+AUTOPARTS_CATEGORY = os.environ.get("EBAY_AUTOPARTS_CATEGORY", "6028")  # eBay Motors > Parts & Accessories
+GOV_TOOL_RE = word_re(("TOOL TOOLS WRENCH WRENCHES SOCKET SOCKETS DRILL DRILLS SAW SAWS COMPRESSOR WELDER WELDERS GRINDER JACK JACKS HOIST "
+                       "LADDER LADDERS TOOLBOX SANDER ROUTER PLANER VISE LATHE WASHER GENERATOR GENERATORS CHAINSAW TRIMMER BLOWER "
+                       "PARTS PART ENGINE ENGINES TRANSMISSION TIRE TIRES WHEEL WHEELS BATTERY BATTERIES AXLE BUMPER RADIATOR MUFFLER").split())
+
+
+def ebay_parts_records(resp, kind, fixed, label):
+    out = []
+    for it in (resp or {}).get("itemSummaries") or []:
+        title = (it.get("title") or "").strip()
+        url = it.get("itemAffiliateWebUrl") or it.get("itemWebUrl") or ""
+        image = ((it.get("image") or {}).get("imageUrl") or "")
+        if not title or not url.lower().startswith("http") or not image:
+            continue
+        price = to_number((it.get("currentBidPrice") or {}).get("value")) or to_number((it.get("price") or {}).get("value"))
+        rec = {"id": "ebayp-" + str(it.get("itemId") or url), "source": "ebay", "kind": kind, "label": label, "title": title,
+               "price": price, "image": image, "url": url}
+        if fixed:
+            rec["fixed"] = True
+        else:
+            rec["bids"] = int(to_number(it.get("bidCount")) or 0)
+            rec["endAt"] = it.get("itemEndDate") or None
+            rec["endDate"] = (it.get("itemEndDate") or "")[:10] or None
+        if is_junk(rec):
+            continue
+        out.append(rec)
+    return out
+
+
+def fetch_parts_ebay(client_id, secret, campaign):
+    token = ebay_token(client_id, secret)
+    passes = [("tools", "Tools", "EBAY_US", "eBay", {"category_ids": TOOLS_CATEGORY}),
+              ("auto-parts", "Auto parts", "EBAY_MOTORS_US", "eBay Motors", {"category_ids": AUTOPARTS_CATEGORY}),
+              ("boat-parts", "Boat and outboard parts", "EBAY_MOTORS_US", "eBay Motors", {"q": "boat parts"})]
+    items, seen = [], set()
+    for kind, name, market, label, base in passes:
+        headers = {"Authorization": "Bearer " + token, "X-EBAY-C-MARKETPLACE-ID": market, "Accept": "application/json"}
+        if campaign:
+            headers["X-EBAY-C-ENDUSERCTX"] = "affiliateCampaignId=" + campaign
+        for buying, sort, fixed in (("AUCTION", "endingSoonest", False), ("FIXED_PRICE", "newlyListed", True)):
+            p = dict(base)
+            p.update({"filter": "buyingOptions:{%s}" % buying, "sort": sort, "limit": "50"})
+            try:
+                resp = http_json("https://api.ebay.com/buy/browse/v1/item_summary/search?" + urllib.parse.urlencode(p), headers)
+            except Exception as e:
+                log("Tools & Parts: eBay %s %s search failed (the rest is unaffected): %s" % (name, "auctions" if not fixed else "for sale", e))
+                continue
+            got = 0
+            for rec in ebay_parts_records(resp, kind, fixed, label):
+                if rec["id"] not in seen:
+                    seen.add(rec["id"])
+                    items.append(rec)
+                    got += 1
+            log("Tools & Parts: eBay %s %s: %d with photos." % (name, "auctions" if not fixed else "for sale", got))
+    return items
+
+
+def gsa_parts(today):
+    out, seen = [], set()
+    for r in GSA_OTHER:
+        r = lower_keys(r)
+        name = (r.get("itemname") or "").strip()
+        lots = r.get("lotinfo") or []
+        desc = (lower_keys(lots[0]).get("lotdescript") or "").strip() if lots and isinstance(lots[0], dict) else ""
+        if not name or not GOV_TOOL_RE.search(name.upper()):
+            continue
+        end = (r.get("aucenddt") or "").strip()[:10]
+        if end and end < today.isoformat():
+            continue
+        key = "%s-%s" % (r.get("saleno"), r.get("lotno"))
+        if key in seen:
+            continue
+        seen.add(key)
+        url = (r.get("itemdescurl") or "").strip()
+        if not url.lower().startswith("http"):
+            url = "https://gsaauctions.gov/"
+        image = (r.get("imageurl") or "").strip()
+        if image and not image.lower().startswith("http"):
+            image = ""
+        bid = to_number(r.get("highbidamount"))
+        rec = {"id": "gsap-" + key, "source": "gsa", "kind": "gov", "label": "GSA Auctions", "title": nice_title(name),
+               "price": bid if bid and bid > 0 else None, "bids": int(to_number(r.get("bidderscount")) or 0),
+               "endDate": end or None, "image": image, "url": url,
+               "city": nice_title((r.get("propertycity") or r.get("locationcity") or "").strip()),
+               "state": norm_state((r.get("propertystate") or r.get("locationst") or "").strip().upper())}
+        if is_junk(rec):
+            continue
+        out.append(rec)
+    return out
+
+
+def write_parts(cid, sec, campaign, prev_parts):
+    """Build browse/parts-data.json. Never raises; keeps the last good data for a source that fails."""
+    try:
+        items = []
+        today = datetime.datetime.now(datetime.timezone.utc).date()
+        if cid and sec:
+            ebay_items = fetch_parts_ebay(cid, sec, campaign)
+            if not ebay_items:
+                ebay_items = [x for x in prev_parts if x.get("source") == "ebay"]
+                log("Tools & Parts: no new eBay items, keeping %d saved ones." % len(ebay_items))
+            items.extend(ebay_items)
+        gsa_items = gsa_parts(today) if GSA_OTHER else [x for x in prev_parts if x.get("source") == "gsa"]
+        items.extend(gsa_items)
+        if not items:
+            log("Tools & Parts: nothing to write.")
+            return
+        os.makedirs(os.path.dirname(PARTS_FILE) or ".", exist_ok=True)
+        tmp = PARTS_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump({"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items},
+                      fh, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, PARTS_FILE)
+        log("Tools & Parts: wrote %d items (%d from GSA lots that are not vehicles)." % (len(items), len(gsa_items)))
+    except Exception as e:
+        log("Tools & Parts skipped: %s" % e)
+
+
+def load_previous_parts():
+    try:
+        with open(PARTS_FILE, encoding="utf-8") as fh:
+            d = json.load(fh)
+        return d.get("items") or []
+    except (OSError, ValueError):
+        return []
+
+
 GEO_FILE = os.environ.get("GEO_CACHE_FILE", "geo_cache.json")
 MAX_NEW_GEO = 400
 
@@ -780,6 +916,7 @@ def main():
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, OUT)
     log("Wrote %d listings to %s" % (len(listings), OUT))
+    write_parts(cid, sec, campaign, load_previous_parts())
     return 0
 
 

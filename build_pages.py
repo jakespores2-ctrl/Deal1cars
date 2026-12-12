@@ -121,7 +121,7 @@ HEAD_LINKS = ('<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="ico
               '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">')
 
 BAR = ('<div class="sitebar"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="50" height="50">Deal1Cars</a>'
-       '<nav aria-label="Main"><a class="primary" href="/">Auctions</a><span class="sep" aria-hidden="true"></span>'
+       '<nav aria-label="Main"><a class="primary" href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><span class="sep" aria-hidden="true"></span>'
        '<a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/tax-return.html">Tax Estimate</a>'
        '<a href="/scientific-calculator.html">Calculator</a></nav></div>')
 
@@ -168,10 +168,10 @@ def card(l):
     rel = "noopener noreferrer sponsored" if l.get("source") == "ebay" else "noopener noreferrer"
     return ('<li class="card"><div class="thumb">%s<span class="badge %s">%s</span></div><div class="body"><h2>%s</h2>'
             '<div class="price">%s</div>%s%s<a class="view" href="%s" target="_blank" rel="%s">View %s &#8599;</a></div></li>'
-            % (thumb, "dealer" if dealer else (l.get("source") if l.get("source") == "ebay" else "gsa"), e("eBay &middot; For sale".replace("&middot;", "\u00b7") if l.get("fixed") else SRC.get(l.get("source"), "Source")), e(l.get("title")), p,
+            % (thumb, "dealer" if dealer else (l.get("source") if l.get("source") == "ebay" else "gsa"), e(("eBay \u00b7 For sale" if l.get("label") == "eBay" else "eBay Motors \u00b7 For sale") if l.get("fixed") else (l.get("label") or SRC.get(l.get("source"), "Source"))), e(l.get("title")), p,
                ('<div class="meta">%s</div>' % e(loc)) if loc else "",
                ('<div class="meta">Ends %s</div>' % e(end)) if end and not dealer else ('<div class="meta">For sale</div>' if dealer else ""), e(url), rel,
-               "dealer listing" if l.get("source") == "dealer" else e("on " + SRC.get(l.get("source"), "source site"))))
+               "dealer listing" if l.get("source") == "dealer" else e("on " + (l.get("label") or SRC.get(l.get("source"), "source site")))))
 
 
 STAT_CSS = """
@@ -252,13 +252,15 @@ def stats_block(rows, subject, now, place="", show_types=False, show_states=Fals
             % (e(subject.capitalize()), e(" ".join(sent)), tiles_html, extra))
 
 
-def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats=""):
+def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None):
     cards = "".join(card(l) for l in rows[:MAX_CARDS])
     if cards:
         body = '<ul class="grid">%s</ul>' % cards
     else:
         body = '<div class="empty"><h2>No listings right now</h2><p>New listings are added every day. Try the <a href="/">full search</a>.</p></div>'
     more = ('<a class="cta" href="/?%s">Search and filter all %s listings</a>' % (e(home_q), format(total, ","))) if total else ""
+    if body_html is not None:
+        body, more = body_html, ""
     links = "".join('<li><a href="%s">%s</a></li>' % (e(u), e(t)) for u, t in extra_links)
     upd = ("Updated %s" % updated) if updated else ""
     doc = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -271,13 +273,58 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
            '<!-- AD SPACE: bottom banner. Paste your ad code inside this div. --><div class="ad ad-bottom" aria-label="Advertisement">Ad space</div>'
            '<section class="links"><h2>More ways to browse</h2><ul>%s</ul></section>'
            '<footer>Deal1Cars is an independent site and is not affiliated with GSA, GSA Auctions or eBay. Listing details, prices and end times come from those sites and can change, so confirm on the original listing before you bid. <a href="/privacy-policy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms of Use</a></footer>'
-           '<div class="mobnav"><a href="/">Auctions</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/tax-return.html">Tax Estimate</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
+           '<div class="mobnav"><a href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/tax-return.html">Tax Estimate</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
-        e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS, BAR, e(h1.split(":")[0]), e(h1),
+        e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS, BAR, e(h1.split(":")[0]), e(h1),
         "".join('<p class="lead">%s</p>' % e(p) for p in intro), more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(doc)
+
+
+PARTS_FILE = os.environ.get("PARTS_FILE", os.path.join(OUT_DIR, "parts-data.json"))
+PARTS_SECTIONS = [
+    ("tools", "Tools", "Hand tools, power tools and workshop equipment on eBay."),
+    ("auto-parts", "Auto parts", "Car and truck parts and accessories on eBay Motors."),
+    ("boat-parts", "Boat and outboard parts", "Boat and outboard motor parts on eBay Motors."),
+    ("gov", "Government auction tools and parts", "Tools, engines, wheels and other parts from GSA Auctions lots."),
+]
+PARTS_PER_SECTION = 24
+PARTS_CSS = """
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}.jump a{padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--surface);text-decoration:none;font-size:14px;color:var(--fg)}.jump a:hover{border-color:var(--accent)}
+.psec{margin:26px 0 8px}.psec h2{font-family:var(--font-display);font-size:24px;margin:0 0 2px}.psec p{margin:0 0 12px;color:var(--muted);font-size:14px}
+"""
+
+
+def parts_page(now, updated):
+    try:
+        with open(PARTS_FILE, encoding="utf-8") as f:
+            items = json.load(f).get("items") or []
+    except (OSError, ValueError):
+        return None
+    items = [l for l in items if l.get("title") and re.match(r"^https?://", l.get("url") or "", re.I) and is_future(l, now)]
+    sections, total, chips = [], 0, []
+    for kind, name, blurb in PARTS_SECTIONS:
+        rows = [l for l in items if l.get("kind") == kind and (l.get("image") or kind == "gov")]
+        rows.sort(key=lambda l: (0 if l.get("image") else 1, 1 if l.get("fixed") else 0, parse_end(l)))
+        rows = rows[:PARTS_PER_SECTION]
+        if not rows:
+            continue
+        total += len(rows)
+        chips.append('<a href="#%s">%s</a>' % (kind, e(name)))
+        sections.append('<section class="psec" id="%s"><h2>%s</h2><p>%s</p><ul class="grid">%s</ul></section>'
+                        % (kind, e(name), e(blurb), "".join(card(l) for l in rows)))
+    if not sections:
+        return None
+    body = '<nav class="jump" aria-label="Sections">%s</nav>%s' % ("".join(chips), "".join(sections))
+    intro = ["Tools, car parts, boat parts and government surplus tools and parts, gathered from eBay and GSA Auctions and refreshed every hour.",
+             "Each button opens the original listing. Always check part numbers, fitment and condition with the seller before you bid or buy."]
+    path = "/browse/tools-and-parts.html"
+    page(os.path.join(OUT_DIR, "tools-and-parts.html"), "Tools and Parts at Auction and For Sale | Deal1Cars",
+         "Tools, auto parts, boat and outboard parts, and government surplus tools from eBay and GSA Auctions. Updated hourly.",
+         "Tools and Parts", intro, [], total, "", updated, [("/", "Vehicle and boat auctions"), ("/browse/boats-at-auction.html", "Boats at auction")],
+         path, False, "", body)
+    return path
 
 
 def main():
@@ -344,6 +391,10 @@ def main():
              stats_block(rows, "listings", now, " in " + name, show_types=True))
         written.append(path)
 
+    tp = parts_page(now, updated)
+    if tp:
+        written.append(tp)
+
     # sitemap
     today = now.strftime("%Y-%m-%d")
     fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html"]
@@ -367,6 +418,7 @@ def main():
                 f.write(new)
     except OSError:
         pass
+    print("Tools and parts page: %s." % ("built" if tp else "skipped (no data yet)"))
     print("Built %d pages (%d type pages with listings, %d state pages)." % (len(written), built_types, len(states)))
     return 0
 
