@@ -37,7 +37,7 @@ BAD = ("PARTS PART TIRE TIRES ENGINE ENGINES BATTERY BATTERIES WHEEL WHEELS SEAT
 CATS = [  # checked in this order; first match wins
     ("trailer", "TRAILER TRAILERS SEMITRAILER SEMI-TRAILER"),
     ("boat", "BOAT BOATS VESSEL YACHT SAILBOAT PONTOON KAYAK KAYAKS CANOE CANOES WATERCRAFT SKIFF BARGE TUGBOAT FERRY HOVERCRAFT CATAMARAN DINGHY LAUNCH CUTTER RAFT JETSKI JET-SKI MARINE"),
-    ("aircraft", "AIRCRAFT AIRPLANE HELICOPTER AIRPLANES CESSNA PIPER BEECHCRAFT"),
+    ("aircraft", "AIRCRAFT AIRPLANE AIRPLANES HELICOPTER HELICOPTERS CESSNA PIPER BEECHCRAFT MOONEY CIRRUS GYROCOPTER ULTRALIGHT"),
     ("rv", "RV MOTORHOME MOTOR-HOME CAMPER"),
     ("motorcycle", "MOTORCYCLE MOTORCYCLES ATV ATVS UTV UTVS SCOOTER MOPED SNOWMOBILE SNOWMOBILES GATOR SIDE-BY-SIDE CART SNOW-MOBILE SNOWCAT"),
 ]
@@ -216,7 +216,7 @@ def ebay_token(client_id, secret):
 PARTS_RE = re.compile(r"\b(FOR PARTS|PARTS ONLY|PARTS?|MANUAL|COVER|PROPELLER|PROP|LOWER UNIT|CARBURETOR|GASKET|FUEL TANK|BRACKET|KIT)\b", re.I)
 
 
-HINT_CATEGORY = {"rv": "rv", "motorcycle": "motorcycle", "trailer": "trailer", "pwc": "boat"}
+HINT_CATEGORY = {"rv": "rv", "motorcycle": "motorcycle", "trailer": "trailer", "pwc": "boat", "aircraft": "aircraft"}
 WATERCRAFT_RE = re.compile(r"\b(JET ?SKI|JETSKI|WAVERUNNER|WAVE RUNNER|SEA-?DOO|PWC|PERSONAL WATERCRAFT)\b", re.I)
 
 
@@ -415,9 +415,9 @@ def _walk_categories(node, trail, out):
 
 def resolve_ebay_categories(headers):
     """Find the eBay Motors category numbers by name, so none has to be guessed. Falls back to known numbers."""
-    found = {"rv": "50054", "motorcycle": "6024", "powersports": "66466", "trailer": None, "pwc": None}
+    found = {"rv": "50054", "motorcycle": "6024", "powersports": "66466", "trailer": None, "pwc": None, "aircraft": None}
     wanted = {"rv": ["RVs & Campers"], "motorcycle": ["Motorcycles"], "powersports": ["Powersports"],
-              "trailer": ["Trailers"], "pwc": ["Personal Watercraft"]}
+              "trailer": ["Trailers"], "pwc": ["Personal Watercraft"], "aircraft": ["Aircraft"]}
     try:
         tree = http_json("https://api.ebay.com/commerce/taxonomy/v1/category_tree/100/get_category_subtree?category_id=6000", headers)
         nodes = []
@@ -433,7 +433,7 @@ def resolve_ebay_categories(headers):
     except Exception as e:
         log("eBay category lookup failed (using known numbers where there are any): %s" % e)
     for key, env in (("rv", "EBAY_CAT_RV"), ("motorcycle", "EBAY_CAT_MOTORCYCLE"), ("powersports", "EBAY_CAT_POWERSPORTS"),
-                     ("trailer", "EBAY_CAT_TRAILER"), ("pwc", "EBAY_CAT_PWC")):
+                     ("trailer", "EBAY_CAT_TRAILER"), ("pwc", "EBAY_CAT_PWC"), ("aircraft", "EBAY_CAT_AIRCRAFT")):
         if os.environ.get(env, "").strip():
             found[key] = os.environ[env].strip()
     return found
@@ -456,7 +456,7 @@ def fetch_ebay(client_id, secret, campaign):
     ]
     cats = resolve_ebay_categories({"Authorization": "Bearer " + token, "Accept": "application/json"})
     for key, label, hint in (("rv", "RV", "rv"), ("motorcycle", "motorcycle", "motorcycle"), ("pwc", "personal watercraft", "pwc"),
-                             ("powersports", "powersports", "motorcycle"), ("trailer", "trailer", "trailer")):
+                             ("powersports", "powersports", "motorcycle"), ("trailer", "trailer", "trailer"), ("aircraft", "aircraft", "aircraft")):
         if cats.get(key):
             passes.append(("%s auctions" % label, {"category_ids": cats[key]}, "AUCTION", "endingSoonest", False, hint, EBAY_OTHER_PAGES, False))
             passes.append(("%s for sale" % label, {"category_ids": cats[key]}, "FIXED_PRICE", "newlyListed", True, hint, EBAY_OTHER_PAGES, False))
