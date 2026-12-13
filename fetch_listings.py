@@ -25,7 +25,7 @@ import urllib.request
 OUT = os.environ.get("LISTINGS_FILE", "listings.json")
 GSA_URL = "https://api.gsa.gov/assets/gsaauctions/v2/auctions"
 MAX_PER_SOURCE = 5000
-EBAY_PAGES = int(os.environ.get("EBAY_PAGES", "4"))  # 50 listings per page, per search type
+EBAY_PAGES = int(os.environ.get("EBAY_PAGES", "8"))  # 50 listings per page, per search type
 
 MAKES = ("FORD CHEVROLET CHEVY DODGE JEEP TOYOTA HONDA NISSAN GMC RAM CHRYSLER BUICK CADILLAC LINCOLN HYUNDAI KIA SUBARU "
          "MAZDA VOLKSWAGEN VW BMW MERCEDES VOLVO AUDI LEXUS ACURA INFINITI MITSUBISHI PONTIAC SATURN MERCURY OLDSMOBILE TESLA "
@@ -399,7 +399,8 @@ def fetch_gsa(api_key):
 
 
 EBAY_BOAT_CATEGORY = os.environ.get("EBAY_BOAT_CATEGORY", "26429")  # eBay Motors > Boats
-EBAY_BOAT_PAGES = int(os.environ.get("EBAY_BOAT_PAGES", "3"))
+EBAY_BOAT_PAGES = int(os.environ.get("EBAY_BOAT_PAGES", "6"))
+EBAY_OTHER_PAGES = int(os.environ.get("EBAY_OTHER_PAGES", "3"))  # outboards, RVs, motorcycles, trailers, jet skis
 
 
 def _walk_categories(node, trail, out):
@@ -450,15 +451,15 @@ def fetch_ebay(client_id, secret, campaign):
         ("Buy It Now", {"category_ids": "6001"}, "FIXED_PRICE", "newlyListed", True, None, EBAY_PAGES, False),
         ("boat auctions", {"category_ids": EBAY_BOAT_CATEGORY}, "AUCTION", "endingSoonest", False, "boat", EBAY_BOAT_PAGES, False),
         ("boats for sale", {"category_ids": EBAY_BOAT_CATEGORY}, "FIXED_PRICE", "newlyListed", True, "boat", EBAY_BOAT_PAGES, False),
-        ("outboard motor auctions", {"q": "outboard motor"}, "AUCTION", "endingSoonest", False, "outboard", 2, False),
-        ("outboard motors for sale", {"q": "outboard motor"}, "FIXED_PRICE", "newlyListed", True, "outboard", 2, False),
+        ("outboard motor auctions", {"q": "outboard motor"}, "AUCTION", "endingSoonest", False, "outboard", 4, False),
+        ("outboard motors for sale", {"q": "outboard motor"}, "FIXED_PRICE", "newlyListed", True, "outboard", 4, False),
     ]
     cats = resolve_ebay_categories({"Authorization": "Bearer " + token, "Accept": "application/json"})
     for key, label, hint in (("rv", "RV", "rv"), ("motorcycle", "motorcycle", "motorcycle"), ("pwc", "personal watercraft", "pwc"),
                              ("powersports", "powersports", "motorcycle"), ("trailer", "trailer", "trailer")):
         if cats.get(key):
-            passes.append(("%s auctions" % label, {"category_ids": cats[key]}, "AUCTION", "endingSoonest", False, hint, 2, False))
-            passes.append(("%s for sale" % label, {"category_ids": cats[key]}, "FIXED_PRICE", "newlyListed", True, hint, 2, False))
+            passes.append(("%s auctions" % label, {"category_ids": cats[key]}, "AUCTION", "endingSoonest", False, hint, EBAY_OTHER_PAGES, False))
+            passes.append(("%s for sale" % label, {"category_ids": cats[key]}, "FIXED_PRICE", "newlyListed", True, hint, EBAY_OTHER_PAGES, False))
     for label, base, buying, sort, fixed, hint, pages, must in passes:
         got = 0
         for offset in range(0, 50 * pages, 50):
@@ -567,7 +568,8 @@ def fill_states(client_id, secret, campaign, listings):
 # ---- Tools & Parts page data ----------------------------------------------------------------
 # Kept apart from listings.json: a separate file, so a problem here can never affect the vehicle listings.
 PARTS_FILE = os.environ.get("PARTS_FILE", "browse/parts-data.json")
-PARTS_PAGES = int(os.environ.get("EBAY_PARTS_PAGES", "2"))  # 50 per page, for each search
+PARTS_PAGES = int(os.environ.get("EBAY_PARTS_PAGES", "2"))
+TOOLS_PAGES = int(os.environ.get("EBAY_TOOLS_PAGES", "12"))  # tools only: 12 pages x 50 x (auction + buy it now)  # 50 per page, for each search
 TOOLS_CATEGORY = os.environ.get("EBAY_TOOLS_CATEGORY", "631")        # eBay > Home & Garden > Tools & Workshop Equipment
 AUTOPARTS_CATEGORY = os.environ.get("EBAY_AUTOPARTS_CATEGORY", "6028")  # eBay Motors > Parts & Accessories
 GOV_TOOL_RE = word_re(("TOOL TOOLS WRENCH WRENCHES SOCKET SOCKETS DRILL DRILLS SAW SAWS COMPRESSOR WELDER WELDERS GRINDER JACK JACKS HOIST "
@@ -608,9 +610,10 @@ def fetch_parts_ebay(client_id, secret, campaign):
         headers = {"Authorization": "Bearer " + token, "X-EBAY-C-MARKETPLACE-ID": market, "Accept": "application/json"}
         if campaign:
             headers["X-EBAY-C-ENDUSERCTX"] = "affiliateCampaignId=" + campaign
+        pages = TOOLS_PAGES if kind == "tools" else PARTS_PAGES
         for buying, sort, fixed in (("AUCTION", "endingSoonest", False), ("FIXED_PRICE", "newlyListed", True)):
             got = 0
-            for offset in range(0, 50 * PARTS_PAGES, 50):
+            for offset in range(0, 50 * pages, 50):
                 p = dict(base)
                 p.update({"filter": "buyingOptions:{%s}" % buying, "sort": sort, "limit": "50", "offset": str(offset)})
                 try:

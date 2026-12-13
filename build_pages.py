@@ -291,7 +291,7 @@ PARTS_SECTIONS = [
     ("boat-parts", "Boat and outboard parts", "Boat and outboard motor parts on eBay Motors."),
     ("gov", "Government auction tools and parts", "Tools, engines, wheels and other parts from GSA Auctions lots."),
 ]
-PARTS_TOTAL = int(os.environ.get("PARTS_TOTAL", "200"))  # most listings shown on the Tools & Parts page
+PARTS_TOTAL = int(os.environ.get("PARTS_TOTAL", "1700"))  # most listings shown on the Tools & Parts page
 PARTS_ICON = {"tools": "\U0001F527", "auto-parts": "\U0001F699", "boat-parts": "\u26F5", "gov": "\U0001F3DB\uFE0F"}
 PARTS_CSS = """
 .phero{position:relative;overflow:hidden;margin:6px 0 4px;padding:22px 24px;border-radius:20px;color:#1d1405;background:linear-gradient(135deg,#f6c15b,#f2994a 60%,#e8793a);box-shadow:var(--shadow)}
@@ -309,7 +309,7 @@ PARTS_CSS = """
 .pchips small{opacity:.7;margin-left:4px}
 .pchips button.deal{border-color:#2f9e62;color:#1d7a47;font-weight:600}.pchips button.deal[aria-pressed="true"]{background:#2f9e62;border-color:#2f9e62;color:#fff}
 .pcount{color:var(--muted);font-size:13.5px;margin:6px 0 0}.pnone{display:none;text-align:center;background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:26px;margin-top:14px}
-.psec{margin:30px 0 8px}.psec[hidden],.card[hidden]{display:none!important}
+.pmore[hidden]{display:none!important}.pmore{display:block;margin:16px auto 0;font:inherit;font-weight:600;cursor:pointer}.psec{margin:30px 0 8px}.psec[hidden],.card[hidden]{display:none!important}
 .psec h2{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:26px;margin:0 0 2px}.psec h2 .ico{font-size:30px;display:inline-block}
 .psec h2 .n{font-size:13px;font-weight:600;background:var(--soft);color:var(--accent);padding:3px 10px;border-radius:99px}.psec p{margin:0 0 12px;color:var(--muted);font-size:14px}
 .psec .card{transition:transform .15s,box-shadow .15s;border-top:4px solid var(--kc,var(--accent))}.psec .card:hover{transform:translateY(-4px) rotate(-.3deg);box-shadow:var(--shadow-up,0 12px 28px rgba(20,32,43,.18))}
@@ -323,7 +323,7 @@ PARTS_CSS = """
 """
 PARTS_JS = """
 (function(){
-var $=function(i){return document.getElementById(i)},cards=[].slice.call(document.querySelectorAll('.psec .card')),secs=[].slice.call(document.querySelectorAll('.psec')),cat='';
+var $=function(i){return document.getElementById(i)},cards=[].slice.call(document.querySelectorAll('.psec .card')),secs=[].slice.call(document.querySelectorAll('.psec')),cat='',PAGE=48;
 var q=$('pq'),mx=$('pmax'),ty=$('ptype'),so=$('psort'),cnt=$('pcount'),none=$('pnone');
 function num(v){var n=parseFloat(v);return isNaN(n)?null:n}
 function apply(){
@@ -333,9 +333,13 @@ function apply(){
   if(ok&&qq&&d.t.indexOf(qq)<0)ok=false;
   if(ok&&m!==null){var p=num(d.price);if(p===null||p>m)ok=false}
   if(ok&&t&&d.type!==t)ok=false;
-  c.hidden=!ok;if(ok)shown++});
- secs.forEach(function(s){s.hidden=!s.querySelector('.card:not([hidden])')});
- cnt.textContent='Showing '+shown+' of '+cards.length+' listings';none.style.display=shown?'none':'block'}
+  c._ok=ok;if(ok)shown++});
+ var vis=0;
+ secs.forEach(function(s){var k=0,tot=0,lim=s._lim||PAGE;
+  [].slice.call(s.querySelectorAll('.card')).forEach(function(c){if(c._ok){tot++;c.hidden=k>=lim;if(k<lim)k++}else c.hidden=true});
+  vis+=k;s.hidden=!tot;var b=s.querySelector('.pmore');
+  if(b){b.hidden=tot<=k;b.textContent='Show more ('+(tot-k)+' left)'}});
+ cnt.textContent='Showing '+vis+' of '+shown+' matching listings ('+cards.length+' total)';none.style.display=shown?'none':'block'}
 function sortAll(){
  var v=so.value;
  secs.forEach(function(s){var ul=s.querySelector('ul'),arr=[].slice.call(ul.children);
@@ -347,9 +351,10 @@ function sortAll(){
   arr.forEach(function(li){ul.appendChild(li)})})}
 [].slice.call(document.querySelectorAll('.pchips button[data-cat]')).forEach(function(b){b.addEventListener('click',function(){
  cat=b.dataset.cat;[].slice.call(document.querySelectorAll('.pchips button[data-cat]')).forEach(function(o){o.setAttribute('aria-pressed',String(o===b))});apply()})});
+secs.forEach(function(s){var b=s.querySelector('.pmore');if(b)b.addEventListener('click',function(){s._lim=(s._lim||PAGE)+PAGE*2;apply()})});
 var u50=$('pu50');
 [q,mx].forEach(function(el){el.addEventListener('input',function(){u50.setAttribute('aria-pressed',String(mx.value==='50'));apply()})});u50.addEventListener('click',function(){var on=mx.value!=='50';mx.value=on?'50':'';u50.setAttribute('aria-pressed',String(on));apply()});ty.addEventListener('change',apply);so.addEventListener('change',function(){sortAll();apply()});
-$('preset').addEventListener('click',function(){q.value='';mx.value='';ty.value='';so.value='mix';cat='';u50.setAttribute('aria-pressed','false');[].slice.call(document.querySelectorAll('.pchips button[data-cat]')).forEach(function(o,i){o.setAttribute('aria-pressed',String(i===0))});sortAll();apply()});
+$('preset').addEventListener('click',function(){q.value='';mx.value='';ty.value='';so.value='mix';cat='';secs.forEach(function(s){s._lim=0});u50.setAttribute('aria-pressed','false');[].slice.call(document.querySelectorAll('.pchips button[data-cat]')).forEach(function(o,i){o.setAttribute('aria-pressed',String(i===0))});sortAll();apply()});
 apply();
 })();
 """
@@ -403,7 +408,7 @@ def parts_page(now, updated):
                 html_card = html_card.replace('</div><div class="body">', '<span class="soon">Ending soon</span></div><div class="body">', 1)
             cards.append(html_card)
         chips.append('<button type="button" data-cat="%s" aria-pressed="false">%s %s<small>%d</small></button>' % (kind, PARTS_ICON[kind], e(name), len(cards)))
-        sections.append('<section class="psec" id="%s"><h2><span class="ico" aria-hidden="true">%s</span>%s<span class="n">%d</span></h2><p>%s</p><ul class="grid">%s</ul></section>'
+        sections.append('<section class="psec" id="%s"><h2><span class="ico" aria-hidden="true">%s</span>%s<span class="n">%d</span></h2><p>%s</p><ul class="grid">%s</ul><button type="button" class="pmore cta" hidden>Show more</button></section>'
                         % (kind, PARTS_ICON[kind], e(name), len(cards), e(blurb), "".join(cards)))
     bar = ('<div class="pbar" role="search" aria-label="Filter tools and parts">'
            '<div class="kw"><label for="pq">Search</label><input id="pq" type="search" placeholder="Wrench, brake pads, propeller..." autocomplete="off"></div>'
