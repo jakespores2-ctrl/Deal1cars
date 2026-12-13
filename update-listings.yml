@@ -1,37 +1,87 @@
 name: Update vehicle listings
 
+# Builds the site every hour and publishes it straight to GitHub Pages.
+# The hourly data is NOT saved into the repo, so the repo stays small.
+
 on:
   schedule:
-    - cron: "17 11 * * *"   # every day at 11:17 UTC
+    - cron: "17 * * * *"    # every hour, at 17 minutes past
   workflow_dispatch:         # lets you run it by hand from the Actions tab
+  push:                      # also republish whenever you upload new code
+    branches: [main, master]
+    paths-ignore:
+      - "geo_cache.json"
 
 permissions:
-  contents: write
+  contents: write            # only used to save geo_cache.json when it changes
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-listings
+  cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Get the data from the last published version
+        run: |
+          # Used as a fallback if a source fails this hour. Skipped quietly if the site is not reachable.
+          mkdir -p browse
+          for f in listings.json browse/parts-data.json; do
+            if curl -fsS --max-time 60 "https://deal1cars.com/$f?t=$(date +%s)" -o "/tmp/prev.json" && python3 -c "import json;json.load(open('/tmp/prev.json'))"; then
+              cp /tmp/prev.json "$f"
+              echo "Loaded previous $f"
+            else
+              echo "No previous $f available (that is fine)."
+            fi
+          done
+
       - name: Fetch listings
         env:
           GSA_API_KEY: ${{ secrets.GSA_API_KEY }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           EBAY_CAMPAIGN_ID: ${{ secrets.EBAY_CAMPAIGN_ID }}
+          AUTODEV_API_KEY: ${{ secrets.AUTODEV_API_KEY }}
         run: python fetch_listings.py
-      - name: Save the new data
+
+      - name: Build landing pages
+        run: python build_pages.py
+
+      - name: Save the location cache (small, only when it changes)
         run: |
-          if [ -n "$(git status --porcelain listings.json geo_cache.json)" ]; then
+          git add geo_cache.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Location cache unchanged."
+          else
             git config user.name "listings-bot"
             git config user.email "listings-bot@users.noreply.github.com"
-            git add listings.json
-            if [ -f geo_cache.json ]; then git add geo_cache.json; fi
-            git commit -m "Update vehicle listings"
-            git push
-          else
-            echo "No changes to save."
+            git commit -m "Update location cache"
+            git push || echo "Could not save the location cache (the site still publishes)."
           fi
+
+      - name: Collect the site files
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' \
+            --exclude '*.py' --exclude '*.yml' --exclude '*.tmp' --exclude 'README*' ./ _site/
+          touch _site/.nojekyll
+          echo "Files in site: $(find _site -type f | wc -l)"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
