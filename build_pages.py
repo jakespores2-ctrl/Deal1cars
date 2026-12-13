@@ -289,10 +289,67 @@ PARTS_SECTIONS = [
     ("boat-parts", "Boat and outboard parts", "Boat and outboard motor parts on eBay Motors."),
     ("gov", "Government auction tools and parts", "Tools, engines, wheels and other parts from GSA Auctions lots."),
 ]
-PARTS_PER_SECTION = 24
+PARTS_TOTAL = int(os.environ.get("PARTS_TOTAL", "200"))  # most listings shown on the Tools & Parts page
+PARTS_ICON = {"tools": "\U0001F527", "auto-parts": "\U0001F699", "boat-parts": "\u26F5", "gov": "\U0001F3DB\uFE0F"}
 PARTS_CSS = """
-.jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}.jump a{padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--surface);text-decoration:none;font-size:14px;color:var(--fg)}.jump a:hover{border-color:var(--accent)}
-.psec{margin:26px 0 8px}.psec h2{font-family:var(--font-display);font-size:24px;margin:0 0 2px}.psec p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.phero{position:relative;overflow:hidden;margin:6px 0 4px;padding:22px 24px;border-radius:20px;color:#1d1405;background:linear-gradient(135deg,#f6c15b,#f2994a 60%,#e8793a);box-shadow:var(--shadow)}
+.phero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 2.2px,transparent 2.6px);background-size:22px 22px;opacity:.55;pointer-events:none}
+.phero>*{position:relative}.phero h2{font-family:var(--font-display);font-size:clamp(22px,3.6vw,32px);line-height:1.1;margin:0 0 6px}.phero p{margin:0 0 12px;max-width:62ch;font-weight:500}
+.phero .pills{display:flex;flex-wrap:wrap;gap:8px}.phero .pills span{background:rgba(255,255,255,.55);border-radius:99px;padding:5px 13px;font-weight:600;font-size:14px}
+.phero .big{position:absolute;right:18px;top:8px;font-size:74px;line-height:1;opacity:.9;transform:rotate(12deg);pointer-events:none}
+.pbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin:16px 0 8px;box-shadow:var(--shadow)}
+.pbar label{display:block;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.pbar input,.pbar select{width:100%;min-width:0;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 11px}
+.pbar button{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;padding:10px 14px;cursor:pointer}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.pchips button{font:inherit;font-size:14px;font-weight:500;padding:8px 15px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;transition:transform .15s}
+.pchips button:hover{transform:translateY(-2px);border-color:var(--accent)}.pchips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.pchips small{opacity:.7;margin-left:4px}
+.pchips button.deal{border-color:#2f9e62;color:#1d7a47;font-weight:600}.pchips button.deal[aria-pressed="true"]{background:#2f9e62;border-color:#2f9e62;color:#fff}
+.pcount{color:var(--muted);font-size:13.5px;margin:6px 0 0}.pnone{display:none;text-align:center;background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:26px;margin-top:14px}
+.psec{margin:30px 0 8px}.psec[hidden],.card[hidden]{display:none!important}
+.psec h2{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:26px;margin:0 0 2px}.psec h2 .ico{font-size:30px;display:inline-block}
+.psec h2 .n{font-size:13px;font-weight:600;background:var(--soft);color:var(--accent);padding:3px 10px;border-radius:99px}.psec p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.psec .card{transition:transform .15s,box-shadow .15s;border-top:4px solid var(--kc,var(--accent))}.psec .card:hover{transform:translateY(-4px) rotate(-.3deg);box-shadow:var(--shadow-up,0 12px 28px rgba(20,32,43,.18))}
+.psec:hover h2 .ico{animation:pwig .6s ease}
+@keyframes pwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){.psec .card,.pchips button{transition:none}.psec:hover h2 .ico{animation:none}}
+.k-tools{--kc:#f2a03a}.k-auto-parts{--kc:#d94f4f}.k-boat-parts{--kc:#2aa7a0}.k-gov{--kc:#3a74c9}
+.soon{position:absolute;top:10px;right:10px;background:#d94f4f;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+@media(max-width:860px){.pbar{grid-template-columns:1fr 1fr}.pbar .kw{grid-column:1/-1}.phero .big{font-size:52px}}
+@media(max-width:480px){.pbar{grid-template-columns:1fr}}
+"""
+PARTS_JS = """
+(function(){
+var $=function(i){return document.getElementById(i)},cards=[].slice.call(document.querySelectorAll('.psec .card')),secs=[].slice.call(document.querySelectorAll('.psec')),cat='';
+var q=$('pq'),mx=$('pmax'),ty=$('ptype'),so=$('psort'),cnt=$('pcount'),none=$('pnone');
+function num(v){var n=parseFloat(v);return isNaN(n)?null:n}
+function apply(){
+ var qq=q.value.trim().toLowerCase(),m=num(mx.value),t=ty.value,shown=0;
+ cards.forEach(function(c){var ok=true,d=c.dataset;
+  if(cat&&d.kind!==cat)ok=false;
+  if(ok&&qq&&d.t.indexOf(qq)<0)ok=false;
+  if(ok&&m!==null){var p=num(d.price);if(p===null||p>m)ok=false}
+  if(ok&&t&&d.type!==t)ok=false;
+  c.hidden=!ok;if(ok)shown++});
+ secs.forEach(function(s){s.hidden=!s.querySelector('.card:not([hidden])')});
+ cnt.textContent='Showing '+shown+' of '+cards.length+' listings';none.style.display=shown?'none':'block'}
+function sortAll(){
+ var v=so.value;
+ secs.forEach(function(s){var ul=s.querySelector('ul'),arr=[].slice.call(ul.children);
+  arr.sort(function(a,b){var x=a.dataset,y=b.dataset;
+   if(v==='end'){return (num(x.end)===null?9e15:num(x.end))-(num(y.end)===null?9e15:num(y.end))}
+   if(v==='pl'){return (num(x.price)===null?9e12:num(x.price))-(num(y.price)===null?9e12:num(y.price))}
+   if(v==='ph'){return (num(y.price)===null?-1:num(y.price))-(num(x.price)===null?-1:num(x.price))}
+   return num(x.i)-num(y.i)});
+  arr.forEach(function(li){ul.appendChild(li)})})}
+[].slice.call(document.querySelectorAll('.pchips button[data-cat]')).forEach(function(b){b.addEventListener('click',function(){
+ cat=b.dataset.cat;[].slice.call(document.querySelectorAll('.pchips button[data-cat]')).forEach(function(o){o.setAttribute('aria-pressed',String(o===b))});apply()})});
+var u50=$('pu50');
+[q,mx].forEach(function(el){el.addEventListener('input',function(){u50.setAttribute('aria-pressed',String(mx.value==='50'));apply()})});u50.addEventListener('click',function(){var on=mx.value!=='50';mx.value=on?'50':'';u50.setAttribute('aria-pressed',String(on));apply()});ty.addEventListener('change',apply);so.addEventListener('change',function(){sortAll();apply()});
+$('preset').addEventListener('click',function(){q.value='';mx.value='';ty.value='';so.value='mix';cat='';u50.setAttribute('aria-pressed','false');[].slice.call(document.querySelectorAll('.pchips button[data-cat]')).forEach(function(o,i){o.setAttribute('aria-pressed',String(i===0))});sortAll();apply()});
+apply();
+})();
 """
 
 
@@ -302,28 +359,68 @@ def parts_page(now, updated):
             items = json.load(f).get("items") or []
     except (OSError, ValueError):
         return None
-    items = [l for l in items if l.get("title") and re.match(r"^https?://", l.get("url") or "", re.I) and is_future(l, now)]
-    sections, total, chips = [], 0, []
-    for kind, name, blurb in PARTS_SECTIONS:
-        rows = [l for l in items if l.get("kind") == kind and (l.get("image") or kind == "gov")]
+    items = [l for l in items if l.get("title") and re.match(r"^https?://", l.get("url") or "", re.I) and is_future(l, now)
+             and (l.get("image") or l.get("kind") == "gov")]
+    by_kind = {}
+    for kind, _n, _b in PARTS_SECTIONS:
+        rows = [l for l in items if l.get("kind") == kind]
         rows.sort(key=lambda l: (0 if l.get("image") else 1, 1 if l.get("fixed") else 0, parse_end(l)))
-        rows = rows[:PARTS_PER_SECTION]
+        by_kind[kind] = rows
+    # take turns between the categories until the total is reached, so one category cannot crowd out the rest
+    chosen, idx = {k: [] for k in by_kind}, {k: 0 for k in by_kind}
+    while sum(len(v) for v in chosen.values()) < PARTS_TOTAL:
+        progressed = False
+        for k in by_kind:
+            if idx[k] < len(by_kind[k]) and sum(len(v) for v in chosen.values()) < PARTS_TOTAL:
+                chosen[k].append(by_kind[k][idx[k]]); idx[k] += 1; progressed = True
+        if not progressed:
+            break
+    total = sum(len(v) for v in chosen.values())
+    if not total:
+        return None
+    soon_cut = now + datetime.timedelta(hours=48)
+    sections, chips, n = [], ['<button type="button" data-cat="" aria-pressed="true">All<small>%d</small></button>' % total], 0
+    for kind, name, blurb in PARTS_SECTIONS:
+        rows = chosen[kind]
         if not rows:
             continue
-        total += len(rows)
-        chips.append('<a href="#%s">%s</a>' % (kind, e(name)))
-        sections.append('<section class="psec" id="%s"><h2>%s</h2><p>%s</p><ul class="grid">%s</ul></section>'
-                        % (kind, e(name), e(blurb), "".join(card(l) for l in rows)))
-    if not sections:
-        return None
-    body = '<nav class="jump" aria-label="Sections">%s</nav>%s' % ("".join(chips), "".join(sections))
-    intro = ["Tools, car parts, boat parts and government surplus tools and parts, gathered from eBay and GSA Auctions and refreshed every hour.",
-             "Each button opens the original listing. Always check part numbers, fitment and condition with the seller before you bid or buy."]
+        cards = []
+        for l in rows:
+            html_card = card(l)
+            if not html_card:
+                continue
+            end = parse_end(l)
+            price = l.get("price")
+            attrs = ' data-kind="%s" data-i="%d" data-t="%s" data-price="%s" data-end="%s" data-type="%s"' % (
+                kind, n, e((l.get("title") or "").lower()), "" if price is None else ("%g" % price),
+                "" if (l.get("fixed") or end == datetime.datetime.max) else int(end.replace(tzinfo=datetime.timezone.utc).timestamp()),
+                "buy" if l.get("fixed") else "auction")
+            n += 1
+            html_card = html_card.replace('<li class="card">', '<li class="card k-%s"%s>' % (kind, attrs), 1)
+            if not l.get("fixed") and end != datetime.datetime.max and end <= soon_cut:
+                html_card = html_card.replace('</div><div class="body">', '<span class="soon">Ending soon</span></div><div class="body">', 1)
+            cards.append(html_card)
+        chips.append('<button type="button" data-cat="%s" aria-pressed="false">%s %s<small>%d</small></button>' % (kind, PARTS_ICON[kind], e(name), len(cards)))
+        sections.append('<section class="psec" id="%s"><h2><span class="ico" aria-hidden="true">%s</span>%s<span class="n">%d</span></h2><p>%s</p><ul class="grid">%s</ul></section>'
+                        % (kind, PARTS_ICON[kind], e(name), len(cards), e(blurb), "".join(cards)))
+    bar = ('<div class="pbar" role="search" aria-label="Filter tools and parts">'
+           '<div class="kw"><label for="pq">Search</label><input id="pq" type="search" placeholder="Wrench, brake pads, propeller..." autocomplete="off"></div>'
+           '<div><label for="pmax">Max price</label><input id="pmax" type="number" min="0" step="10" inputmode="numeric" placeholder="No limit"></div>'
+           '<div><label for="ptype">Type</label><select id="ptype"><option value="">Auctions and Buy It Now</option><option value="auction">Auctions only</option><option value="buy">Buy It Now only</option></select></div>'
+           '<div><label for="psort">Sort by</label><select id="psort"><option value="mix">Mixed</option><option value="end">Ending soonest</option><option value="pl">Price: low to high</option><option value="ph">Price: high to low</option></select></div>'
+           '<div><button type="button" id="preset">Reset</button></div></div>'
+           '<div class="pchips" role="group" aria-label="Category">%s<button type="button" id="pu50" class="deal" aria-pressed="false">\U0001F4B5 Under $50</button></div><p class="pcount" id="pcount" aria-live="polite"></p>'
+           '<div class="pnone" id="pnone"><b>Nothing matches those filters.</b><br>Try a different word or press Reset.</div>' % "".join(chips))
+    body = bar + "".join(sections) + "<script>" + PARTS_JS + "</script>"
+    hero = ('<div class="phero"><span class="big" aria-hidden="true">\U0001F527</span><h2>Grab a deal for the garage</h2>'
+            '<p>Tools, car parts, boat parts and government surplus finds in one place, refreshed every hour.</p>'
+            '<div class="pills"><span>%d listings</span><span>eBay + GSA Auctions</span><span>Free to search</span></div></div>' % total)
+    intro = ["Each button opens the original listing on eBay or GSA Auctions. Always check part numbers, fitment and condition with the seller before you bid or buy."]
     path = "/browse/tools-and-parts.html"
     page(os.path.join(OUT_DIR, "tools-and-parts.html"), "Tools and Parts at Auction and For Sale | Deal1Cars",
-         "Tools, auto parts, boat and outboard parts, and government surplus tools from eBay and GSA Auctions. Updated hourly.",
+         "Tools, auto parts, boat and outboard parts, and government surplus tools from eBay and GSA Auctions. Filter and search. Updated hourly.",
          "Tools and Parts", intro, [], total, "", updated, [("/", "Vehicle and boat auctions"), ("/browse/boats-at-auction.html", "Boats at auction")],
-         path, False, "", body)
+         path, False, hero, body)
     return path
 
 

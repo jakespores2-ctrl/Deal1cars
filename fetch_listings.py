@@ -567,6 +567,7 @@ def fill_states(client_id, secret, campaign, listings):
 # ---- Tools & Parts page data ----------------------------------------------------------------
 # Kept apart from listings.json: a separate file, so a problem here can never affect the vehicle listings.
 PARTS_FILE = os.environ.get("PARTS_FILE", "browse/parts-data.json")
+PARTS_PAGES = int(os.environ.get("EBAY_PARTS_PAGES", "2"))  # 50 per page, for each search
 TOOLS_CATEGORY = os.environ.get("EBAY_TOOLS_CATEGORY", "631")        # eBay > Home & Garden > Tools & Workshop Equipment
 AUTOPARTS_CATEGORY = os.environ.get("EBAY_AUTOPARTS_CATEGORY", "6028")  # eBay Motors > Parts & Accessories
 GOV_TOOL_RE = word_re(("TOOL TOOLS WRENCH WRENCHES SOCKET SOCKETS DRILL DRILLS SAW SAWS COMPRESSOR WELDER WELDERS GRINDER JACK JACKS HOIST "
@@ -608,19 +609,22 @@ def fetch_parts_ebay(client_id, secret, campaign):
         if campaign:
             headers["X-EBAY-C-ENDUSERCTX"] = "affiliateCampaignId=" + campaign
         for buying, sort, fixed in (("AUCTION", "endingSoonest", False), ("FIXED_PRICE", "newlyListed", True)):
-            p = dict(base)
-            p.update({"filter": "buyingOptions:{%s}" % buying, "sort": sort, "limit": "50"})
-            try:
-                resp = http_json("https://api.ebay.com/buy/browse/v1/item_summary/search?" + urllib.parse.urlencode(p), headers)
-            except Exception as e:
-                log("Tools & Parts: eBay %s %s search failed (the rest is unaffected): %s" % (name, "auctions" if not fixed else "for sale", e))
-                continue
             got = 0
-            for rec in ebay_parts_records(resp, kind, fixed, label):
-                if rec["id"] not in seen:
-                    seen.add(rec["id"])
-                    items.append(rec)
-                    got += 1
+            for offset in range(0, 50 * PARTS_PAGES, 50):
+                p = dict(base)
+                p.update({"filter": "buyingOptions:{%s}" % buying, "sort": sort, "limit": "50", "offset": str(offset)})
+                try:
+                    resp = http_json("https://api.ebay.com/buy/browse/v1/item_summary/search?" + urllib.parse.urlencode(p), headers)
+                except Exception as e:
+                    log("Tools & Parts: eBay %s %s search failed (the rest is unaffected): %s" % (name, "auctions" if not fixed else "for sale", e))
+                    break
+                for rec in ebay_parts_records(resp, kind, fixed, label):
+                    if rec["id"] not in seen:
+                        seen.add(rec["id"])
+                        items.append(rec)
+                        got += 1
+                if len((resp or {}).get("itemSummaries") or []) < 50:
+                    break
             log("Tools & Parts: eBay %s %s: %d with photos." % (name, "auctions" if not fixed else "for sale", got))
     return items
 
