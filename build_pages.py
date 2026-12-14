@@ -426,7 +426,7 @@ def parts_page(now, updated):
     hero = ('<div class="phero"><span class="big" aria-hidden="true">\U0001F527</span><h2>Grab a deal for the garage</h2>'
             '<p>Tools, car parts, boat parts and government surplus finds in one place, refreshed every hour.</p>'
             '</div>')
-    intro = ["Each button opens the original listing on eBay or GSA Auctions. Always check part numbers, fitment and condition with the seller before you bid or buy."]
+    intro = []
     path = "/browse/tools-and-parts.html"
     page(os.path.join(OUT_DIR, "tools-and-parts.html"), "Tools and Parts at Auction and For Sale | Deal1Cars",
          "Tools, auto parts, boat and outboard parts, and government surplus tools from eBay and GSA Auctions. Filter and search. Updated hourly.",
