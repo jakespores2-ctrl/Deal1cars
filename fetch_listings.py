@@ -399,6 +399,8 @@ def fetch_gsa(api_key):
 
 EBAY_BOAT_CATEGORY = os.environ.get("EBAY_BOAT_CATEGORY", "26429")  # eBay Motors > Boats
 EBAY_BOAT_PAGES = int(os.environ.get("EBAY_BOAT_PAGES", "6"))
+OUTBOARD_BRANDS = [b.strip() for b in os.environ.get("EBAY_OUTBOARD_BRANDS", "Yamaha,Mercury,Suzuki,Honda,Evinrude,Johnson,Tohatsu,Mariner").split(",") if b.strip()]
+OUTBOARD_BRAND_PAGES = int(os.environ.get("EBAY_OUTBOARD_BRAND_PAGES", "1"))  # pages per brand and buying type
 EBAY_OTHER_PAGES = int(os.environ.get("EBAY_OTHER_PAGES", "3"))  # outboards, RVs, motorcycles, trailers, jet skis
 
 
@@ -453,6 +455,10 @@ def fetch_ebay(client_id, secret, campaign):
         ("outboard motor auctions", {"q": "outboard motor"}, "AUCTION", "endingSoonest", False, "outboard", 4, False),
         ("outboard motors for sale", {"q": "outboard motor"}, "FIXED_PRICE", "newlyListed", True, "outboard", 4, False),
     ]
+    # Brand searches pull in outboards the general search misses (the API returns at most 50 per page for each search).
+    for brand in OUTBOARD_BRANDS:
+        passes.append(("%s outboard auctions" % brand, {"q": brand + " outboard motor"}, "AUCTION", "endingSoonest", False, "outboard", OUTBOARD_BRAND_PAGES, False))
+        passes.append(("%s outboards for sale" % brand, {"q": brand + " outboard motor"}, "FIXED_PRICE", "newlyListed", True, "outboard", OUTBOARD_BRAND_PAGES, False))
     cats = resolve_ebay_categories({"Authorization": "Bearer " + token, "Accept": "application/json"})
     for key, label, hint in (("rv", "RV", "rv"), ("motorcycle", "motorcycle", "motorcycle"), ("pwc", "personal watercraft", "pwc"),
                              ("powersports", "powersports", "motorcycle"), ("trailer", "trailer", "trailer"), ("aircraft", "aircraft", "aircraft")):
