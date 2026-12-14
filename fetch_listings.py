@@ -9,7 +9,6 @@ Secrets (set in the repo under Settings > Secrets and variables > Actions):
   EBAY_CLIENT_ID      eBay developer keyset, production                 (optional)
   EBAY_CLIENT_SECRET  eBay developer keyset, production                 (optional)
   EBAY_CAMPAIGN_ID    eBay Partner Network campaign id for commissions  (optional)
-  AUTODEV_API_KEY     Auto.dev key for dealer "for sale" listings         (optional)
 """
 import base64
 import datetime
@@ -860,33 +859,7 @@ def main():
     else:
         log("EBAY_CLIENT_ID / EBAY_CLIENT_SECRET not set, skipping eBay.")
 
-    dk = os.environ.get("AUTODEV_API_KEY", "").strip()
-    if dk:
-        old = [x for x in prev_items if x.get("source") == "dealer"]
-        meta = (prev.get("sources") or {}).get("dealer") or {}
-        try:
-            last = datetime.datetime.fromisoformat(str(meta.get("fetchedAt", "")).replace("Z", "+00:00"))
-        except ValueError:
-            last = None
-        age_h = (datetime.datetime.now(datetime.timezone.utc) - last).total_seconds() / 3600 if last else 1e9
-        if old and meta.get("ok") and age_h < AUTODEV_MIN_HOURS:
-            listings.extend(old)
-            sources["dealer"] = dict(meta)
-            log("Auto.dev: reusing %d saved listings (refreshed %.1f hours ago, saving API calls)." % (len(old), age_h))
-        else:
-            try:
-                items, calls = fetch_autodev(dk)
-                if not items and old:
-                    raise RuntimeError("no usable listings returned")
-                listings.extend(items)
-                sources["dealer"] = {"ok": True, "count": len(items), "calls": calls,
-                                     "fetchedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-            except Exception as e:
-                log("Auto.dev failed: %s" % e)
-                listings.extend(old)
-                sources["dealer"] = {"ok": False, "count": len(old), "error": str(e)[:200], "fetchedAt": meta.get("fetchedAt")}
-    else:
-        log("AUTODEV_API_KEY not set, skipping dealer listings.")
+    # Auto.dev dealer listings were removed from the site. Any dealer listings saved earlier are not carried forward.
 
     if not sources:
         log("No sources configured. Leaving %s unchanged." % OUT)
