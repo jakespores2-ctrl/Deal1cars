@@ -75,7 +75,8 @@ jobs:
           rsync -a --exclude '.git' --exclude '.github' --exclude '_site' \
             --exclude '*.py' --exclude '*.yml' --exclude '*.tmp' --exclude 'README*' ./ _site/
           touch _site/.nojekyll
-          echo "Files in site: $(find _site -type f | wc -l)"
+          echo "Files in site: $(find _site -type f | wc -l), size: $(du -sh _site | cut -f1)"
+          ls -la _site | head -20
 
       - name: Decide whether to ping IndexNow
         id: hour
@@ -83,7 +84,7 @@ jobs:
           if [ "$(date -u +%H)" = "17" ]; then echo "run=yes" >> "$GITHUB_OUTPUT"; else echo "run=no" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - name: Publish
