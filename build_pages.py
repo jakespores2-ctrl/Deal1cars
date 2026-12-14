@@ -281,7 +281,8 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
         e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS, BAR, e(h1.split(":")[0]), e(h1),
         "".join('<p class="lead">%s</p>' % e(p) for p in intro), more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
-    if body_html is not None:  # parts page: no ad placeholders
+    if body_html is not None:  # parts page: no ad placeholders, and the banner carries the page's h1
+        doc = doc.replace("<h1>%s</h1>" % e(h1), "", 1)
         doc = re.sub(r'<!-- AD SPACE:[^>]*-->\s*<div class="ad [^"]*"[^>]*>Ad space</div>', "", doc)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -300,7 +301,7 @@ PARTS_ICON = {"tools": "\U0001F527", "auto-parts": "\U0001F699", "boat-parts": "
 PARTS_CSS = """
 .phero{position:relative;overflow:hidden;margin:6px 0 4px;padding:22px 24px;border-radius:20px;color:#1d1405;background:linear-gradient(135deg,#f6c15b,#f2994a 60%,#e8793a);box-shadow:var(--shadow)}
 .phero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 2.2px,transparent 2.6px);background-size:22px 22px;opacity:.55;pointer-events:none}
-.phero>*{position:relative}.phero h2{font-family:var(--font-display);font-size:clamp(22px,3.6vw,32px);line-height:1.1;margin:0 0 6px}.phero p{margin:0 0 12px;max-width:62ch;font-weight:500}
+.phero>*{position:relative}.phero h1{font-family:var(--font-display);font-size:clamp(22px,3.6vw,32px);line-height:1.1;margin:0 0 6px}.phero p{margin:0 0 12px;max-width:62ch;font-weight:500}
 .phero .pills{display:flex;flex-wrap:wrap;gap:8px}.phero .pills span{background:rgba(255,255,255,.55);border-radius:99px;padding:5px 13px;font-weight:600;font-size:14px}
 .phero .big{position:absolute;right:18px;top:8px;font-size:74px;line-height:1;opacity:.9;transform:rotate(12deg);pointer-events:none}
 .pbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin:16px 0 8px;box-shadow:var(--shadow)}
@@ -423,7 +424,7 @@ def parts_page(now, updated):
            '<div class="pchips" role="group" aria-label="Category">%s<button type="button" id="pu50" class="deal" aria-pressed="false">\U0001F4B5 Under $50</button></div><p class="pcount" id="pcount" aria-live="polite"></p>'
            '<div class="pnone" id="pnone"><b>Nothing matches those filters.</b><br>Try a different word or press Reset.</div>' % "".join(chips))
     body = bar + "".join(sections) + "<script>" + PARTS_JS + "</script>"
-    hero = ('<div class="phero"><span class="big" aria-hidden="true">\U0001F527</span><h2>Grab a deal for the garage</h2>'
+    hero = ('<div class="phero"><span class="big" aria-hidden="true">\U0001F527</span><h1>Tools and Parts</h1>'
             '<p>Tools, car parts, boat parts and government surplus finds in one place, refreshed every hour.</p>'
             '</div>')
     intro = []
