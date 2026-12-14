@@ -78,6 +78,11 @@ jobs:
           touch _site/.nojekyll
           echo "Files in site: $(find _site -type f | wc -l)"
 
+      - name: Decide whether to ping IndexNow
+        id: hour
+        run: |
+          if [ "$(date -u +%H)" = "17" ]; then echo "run=yes" >> "$GITHUB_OUTPUT"; else echo "run=no" >> "$GITHUB_OUTPUT"; fi
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -85,3 +90,7 @@ jobs:
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Tell Bing about the pages (IndexNow, about once a day)
+        if: github.event_name != 'schedule' || steps.hour.outputs.run == 'yes'
+        run: python indexnow.py
