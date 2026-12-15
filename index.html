@@ -210,6 +210,40 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
 /* Phones: keep the banner short. Hide the description line and the three buttons. */
 @media (max-width: 640px) { .hero > p, .hero-cta { display: none; } }
 @media (max-width: 640px) { .sitebar .brand::before { left: -8px; top: -14px; width: 38px; height: 31px; } }
+
+/* Phones: "Midnight" look. Dark charcoal-blue, mint accent, big rounded cards. Desktop is unchanged. */
+@media (max-width: 640px) {
+  :root, :root[data-theme="light"], :root[data-theme="dark"] {
+    color-scheme: dark; --bg: #0f151b; --surface: #18212a; --fg: #eef3f6; --muted: #93a4b3; --line: rgba(255,255,255,.08);
+    --accent: #43d3be; --accent-fg: #06211d; --soft: #1d2a33; --hi: #ffb35c; --warn: #ff9a7a;
+    --gsa: #8db8f0; --gsa-bg: #162a45; --ebay: #eba4d2; --ebay-bg: #3a1830; --dealer: #f0c46a; --dealer-bg: #3a2a0a;
+    --shadow: none; --shadow-up: 0 10px 30px rgba(0,0,0,.35);
+  }
+  html, body { background: var(--bg); color: var(--fg); }
+  .wrap { padding: 10px 14px 40px; }
+  .sitebar { background: transparent; border: 0; box-shadow: none; padding: 4px 2px; justify-content: flex-start; }
+  .sitebar .brand { font-size: 21px; gap: 10px; }
+  .sitebar .brand img { width: 38px; height: 38px; border-radius: 11px; }
+  .hero { margin-top: 8px; border-radius: 22px; padding: 30px 20px 18px; background-image: linear-gradient(150deg, #0e5f58 0%, #0a3d4a 60%, #13283a 100%); }
+  .merry { font-size: 25px; }
+  .hero h1 { font-size: 19px; font-weight: 600; max-width: none; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 14px; margin-top: 14px; box-shadow: var(--shadow-up); }
+  .panel label { font-size: 10.5px; }
+  .panel input, .panel select { background: #0f151b; border: 1px solid var(--line); color: var(--fg); border-radius: 14px; padding: 11px 12px; }
+  .row.rx { grid-template-columns: 1fr 1fr; }
+  .btn { border-radius: 14px; }
+  .chip { background: #0f151b; }
+  .fhead h2 { font-size: 20px; }
+  .card { border: 0; border-radius: 22px; box-shadow: none; }
+  .thumb { aspect-ratio: 4 / 3; }
+  .body { padding: 14px 16px 16px; gap: 6px; }
+  .card h2 { font-size: 17px; }
+  .price { font-size: 23px; }
+  .card a.view span { background: rgba(67,211,190,.14); color: var(--accent); border-radius: 14px; }
+  .cat { background: rgba(15,21,27,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-radius: 99px; }
+  .ad { display: none; }
+  .more { border-radius: 14px; }
+}
 </style>
 </head>
 <body>
@@ -312,6 +346,10 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
   var cat = "";
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  // eBay's search results give small photos (about 225px wide). The same photo is served in bigger sizes by changing the size in the address.
+  function hiRes(u, size) {
+    return typeof u === "string" && /^https:\/\/i\.ebayimg\.com\//i.test(u) ? u.replace(/\/s-l\d+\.(jpg|jpeg|png|webp)/i, "/s-l" + size + ".$1") : u;
+  }
   function safeUrl(u) { return typeof u === "string" && /^https?:\/\//i.test(u) ? u : ""; }
   function money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
   function catOf(l) { return l.category || "vehicle"; }
@@ -414,8 +452,8 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
     var ph = $("dphoto"); ph.textContent = "";
     if (img) {
       var bg = el("div", "dbg"); bg.setAttribute("aria-hidden", "true"); bg.style.backgroundImage = 'url("' + img.replace(/["\\\s]/g, encodeURIComponent) + '")';
-      var im = document.createElement("img"); im.alt = l.title; im.referrerPolicy = "no-referrer"; im.src = img;
-      im.onerror = function () { ph.textContent = "No photo available"; };
+      var im = document.createElement("img"); im.alt = l.title; im.referrerPolicy = "no-referrer"; im.src = hiRes(img, 1600);
+      im.onerror = function () { if (im.src !== img && !im._fb) { im._fb = 1; im.src = img; return; } ph.textContent = "No photo available"; };
       ph.appendChild(bg); ph.appendChild(im);
     } else ph.textContent = "No photo available";
     var bd = $("dbadge"); bd.textContent = "";
@@ -456,8 +494,8 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
     {
       var c = el("article", "card"), th = el("div", "thumb"), img = safeUrl(l.image);
       if (img) {
-        var im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.alt = l.title; im.referrerPolicy = "no-referrer"; im.src = img;
-        im.onerror = function () { im.remove(); th.insertBefore(document.createTextNode("No photo"), th.firstChild); };
+        var im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.alt = l.title; im.referrerPolicy = "no-referrer"; im.src = hiRes(img, 640);
+        im.onerror = function () { if (im.src !== img && !im._fb) { im._fb = 1; im.src = img; return; } im.remove(); th.insertBefore(document.createTextNode("No photo"), th.firstChild); };
         th.appendChild(im);
       } else th.appendChild(document.createTextNode("No photo"));
       var fixedSale = l.source === "dealer" || !!l.fixed;

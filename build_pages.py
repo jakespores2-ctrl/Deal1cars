@@ -162,7 +162,9 @@ def card(l):
     if not re.match(r"^https?://", url, re.I):
         return ""
     img = l.get("image") or ""
-    thumb = ('<img src="%s" alt="%s" loading="lazy" referrerpolicy="no-referrer" width="400" height="250">' % (e(img), e(l.get("title")))
+    big = re.sub(r"/s-l\d+\.(jpg|jpeg|png|webp)", r"/s-l640.\1", img, flags=re.I) if re.match(r"^https://i\.ebayimg\.com/", img, re.I) else img
+    thumb = ('<img src="%s" alt="%s" loading="lazy" referrerpolicy="no-referrer" width="400" height="250"%s>'
+             % (e(big), e(l.get("title")), (' onerror="this.onerror=null;this.src=\'%s\'"' % e(img)) if big != img else "")
              if re.match(r"^https?://", img, re.I) else "No photo")
     price = l.get("price")
     dealer = l.get("source") == "dealer" or bool(l.get("fixed"))
@@ -349,7 +351,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
            '<footer>Deal1Cars is an independent site and is not affiliated with GSA, GSA Auctions or eBay. Listing details, prices and end times come from those sites and can change, so confirm on the original listing before you bid. <a href="/privacy-policy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms of Use</a></footer>'
            '<div class="mobnav"><a href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/tax-return.html">Tax Estimate</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
-        e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + extra_css, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
+        e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + extra_css + PHONE_CSS, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
     if body_html is not None:  # parts page: no ad placeholders, and the banner carries the page's h1
         doc = doc.replace("<h1>%s</h1>" % e(h1), "", 1)
         doc = re.sub(r'<!-- AD SPACE:[^>]*-->\s*<div class="ad [^"]*"[^>]*>Ad space</div>', "", doc)
@@ -367,6 +369,25 @@ PARTS_SECTIONS = [
 ]
 PARTS_TOTAL = int(os.environ.get("PARTS_TOTAL", "1700"))  # most listings shown on the Tools & Parts page
 PARTS_ICON = {"tools": "\U0001F527", "auto-parts": "\U0001F699", "boat-parts": "\u26F5", "gov": "\U0001F3DB\uFE0F"}
+PHONE_CSS = """
+@media(max-width:640px){
+:root,:root[data-theme="light"],:root[data-theme="dark"]{color-scheme:dark;--bg:#0f151b;--surface:#18212a;--fg:#eef3f6;--muted:#93a4b3;--line:rgba(255,255,255,.08);--accent:#43d3be;--accent-fg:#06211d;--soft:#1d2a33;--hi:#ffb35c;--gsa:#8db8f0;--gsa-bg:#162a45;--ebay:#eba4d2;--ebay-bg:#3a1830;--shadow:none}
+html,body{background:var(--bg);color:var(--fg)}
+.wrap{padding:10px 14px 40px}
+.sitebar{background:transparent;border:0;box-shadow:none;padding:4px 2px;justify-content:flex-start}
+.sitebar .brand{font-size:21px;gap:10px;margin:0}.sitebar .brand img{width:38px;height:38px;border-radius:11px}
+.card{border:0;border-radius:22px;box-shadow:none}.thumb{aspect-ratio:4/3}.body{padding:14px 16px 16px}
+.view{background:rgba(67,211,190,.14);color:var(--accent);border-radius:14px}
+.tile{border-radius:16px}.empty{border-radius:22px}
+.links a{background:var(--surface);border-color:var(--line)}
+.badge.dealer{color:#f0c46a;background:#3a2a0a}
+.ad{display:none}
+.wrap.stateth{--accent:color-mix(in srgb,var(--st) 55%,#fff)}
+.phero{border-radius:22px}.pbar{border-radius:20px}
+.pbar input,.pbar select{background:#0f151b;color:var(--fg);border:1px solid var(--line);border-radius:14px}
+}
+"""
+
 PARTS_CSS = """
 .phero{position:relative;overflow:hidden;margin:6px 0 4px;padding:22px 24px;border-radius:20px;color:#1d1405;background:linear-gradient(135deg,#f6c15b,#f2994a 60%,#e8793a);box-shadow:var(--shadow)}
 .phero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 2.2px,transparent 2.6px);background-size:22px 22px;opacity:.55;pointer-events:none}
