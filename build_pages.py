@@ -170,9 +170,9 @@ def card(l):
     loc = ", ".join(x for x in (l.get("city"), l.get("state")) if x)
     end = l.get("endDate") or ""
     rel = "noopener noreferrer sponsored" if l.get("source") == "ebay" else "noopener noreferrer"
-    return ('<li class="card"><div class="thumb">%s<span class="badge %s">%s</span></div><div class="body"><h2>%s</h2>'
+    return ('<li class="card"><div class="thumb">%s</div><div class="body"><h2>%s</h2>'
             '<div class="price">%s</div>%s%s<a class="view" href="%s" target="_blank" rel="%s">View %s &#8599;</a></div></li>'
-            % (thumb, "dealer" if dealer else (l.get("source") if l.get("source") == "ebay" else "gsa"), e(("eBay \u00b7 For sale" if l.get("label") == "eBay" else "eBay Motors \u00b7 For sale") if l.get("fixed") else (l.get("label") or SRC.get(l.get("source"), "Source"))), e(l.get("title")), p,
+            % (thumb, e(l.get("title")), p,
                ('<div class="meta">%s</div>' % e(loc)) if loc else "",
                ('<div class="meta">Ends %s</div>' % e(end)) if end and not dealer else ('<div class="meta">For sale</div>' if dealer else ""), e(url), rel,
                "dealer listing" if l.get("source") == "dealer" else e("on " + (l.get("label") or SRC.get(l.get("source"), "source site")))))

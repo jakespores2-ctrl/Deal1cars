@@ -197,7 +197,13 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
 /* Christmas decor: string lights along the top of the banner, a little snow, a Santa hat on the logo, and the greeting */
 .hero { padding-top: 34px; }
 .hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 34px; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='34'><path d='M0 4 Q60 16 120 4' stroke='%23102f2d' stroke-width='1.6' fill='none'/><ellipse cx='15' cy='13.6' rx='3.6' ry='5.2' fill='%23e8423f'/><ellipse cx='45' cy='16.6' rx='3.6' ry='5.2' fill='%23f2b04a'/><ellipse cx='75' cy='16.6' rx='3.6' ry='5.2' fill='%233fc1b2'/><ellipse cx='105' cy='13.6' rx='3.6' ry='5.2' fill='%23ffffff'/></svg>") repeat-x left top; pointer-events: none; }
-.merry { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: .04em; color: #f2b04a; margin: 0 0 4px; }
+.merry { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 5vw, 46px); line-height: 1.1; letter-spacing: .01em; margin: 0 0 10px; }
+.merry .mt { color: #ffd76a; background: linear-gradient(100deg, #ffd76a 0%, #fff4c6 35%, #f2b04a 65%, #ffd76a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 5px rgba(0,0,0,.35)); }
+.merry .mi { display: inline-block; margin: 0 .25em; font-size: .9em; filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); animation: twinkle 2.6s ease-in-out infinite; }
+.merry .mi:first-child { margin-left: 0; }
+.merry .mi:last-child { animation-delay: 1.3s; }
+@keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.12) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .merry .mi { animation: none; } }
 .hero { background-image: radial-gradient(circle at 8% 62%, rgba(255,255,255,.6) 0 2px, transparent 3px), radial-gradient(circle at 21% 80%, rgba(255,255,255,.45) 0 1.5px, transparent 2.5px), radial-gradient(circle at 37% 55%, rgba(255,255,255,.5) 0 2px, transparent 3px), radial-gradient(circle at 52% 85%, rgba(255,255,255,.4) 0 1.5px, transparent 2.5px), radial-gradient(circle at 66% 58%, rgba(255,255,255,.55) 0 2px, transparent 3px), radial-gradient(circle at 79% 82%, rgba(255,255,255,.45) 0 1.5px, transparent 2.5px), radial-gradient(circle at 92% 60%, rgba(255,255,255,.6) 0 2px, transparent 3px), radial-gradient(900px 300px at 85% -20%, rgba(255,255,255,.14), transparent 60%), linear-gradient(135deg, var(--hero-a), var(--hero-b)); }
 .sitebar .brand { position: relative; }
 .sitebar .brand::before { content: ""; position: absolute; left: -8px; top: -13px; width: 32px; height: 26px; transform: rotate(-14deg); pointer-events: none; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 62'><path d='M6 46 Q30 -26 84 22 L92 40 Z' fill='%23e8423f'/><rect x='0' y='36' width='96' height='22' rx='11' fill='%23fff'/><circle cx='88' cy='20' r='12' fill='%23fff'/></svg>") no-repeat center / contain; }
@@ -219,7 +225,7 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
   </div>
 
   <section class="hero">
-    <div class="merry">Merry Christmas from Deal1Cars!</div>
+    <div class="merry"><span class="mi" aria-hidden="true">🎄</span><span class="mt">Merry Christmas from Deal1Cars!</span><span class="mi" aria-hidden="true">🎁</span></div>
     <h1>Browse live auctions to find great deals on boats, outboard motors, vehicles, and more!</h1>
     <p>Thousands of Auto listings from around the web in one free and convenient location. Refreshed every hour, and every listing opens on the original site.</p>
     <div class="hero-cta"><a class="cta" href="?type=boat#find">Browse boats</a><a class="cta" href="?type=outboard#find">Browse outboard motors</a><a class="cta" href="browse/tools-and-parts.html">Tools &amp; parts</a></div>
@@ -453,7 +459,6 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
         th.appendChild(im);
       } else th.appendChild(document.createTextNode("No photo"));
       var fixedSale = l.source === "dealer" || !!l.fixed;
-      th.appendChild(el("span", "badge " + (fixedSale ? "dealer" : l.source === "ebay" ? "ebay" : "gsa"), l.fixed ? "eBay \u00b7 For sale" : (SRC[l.source] || l.source)));
       th.appendChild(el("span", "cat", CATNAME[catOf(l)] || "Vehicle"));
       c.appendChild(th);
       var b = el("div", "body");
