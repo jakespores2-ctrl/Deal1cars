@@ -185,6 +185,67 @@ STAT_CSS = """
 .stats small.note{display:block;color:var(--muted);font-size:12.5px;margin-top:6px}
 """
 
+# Each state page keeps the same layout but gets its own colors, emoji and nickname.
+# (nickname, emoji, color 1, color 2). Colors are darkened automatically when needed so white text stays readable.
+STATE_THEME = {
+    "AL": ("Heart of Dixie", "\U0001F33E", "#9e1b32", "#3d1a22"), "AK": ("The Last Frontier", "\U0001F3D4\uFE0F", "#0b4f8a", "#e0a800"),
+    "AZ": ("The Grand Canyon State", "\U0001F335", "#b4462a", "#1c4f8c"), "AR": ("The Natural State", "\U0001F48E", "#1f5a8c", "#8c1d2c"),
+    "CA": ("The Golden State", "\U0001F334", "#9a5b00", "#7a2e1b"), "CO": ("The Centennial State", "\u26F0\uFE0F", "#1f4e8c", "#8a6a00"),
+    "CT": ("The Constitution State", "\u2693", "#1c3f7a", "#5a7bb5"), "DE": ("The First State", "\U0001F3DB\uFE0F", "#1f6aa5", "#c9a227"),
+    "DC": ("The Nation's Capital", "\U0001F3DB\uFE0F", "#b3202a", "#1c3f7a"), "FL": ("The Sunshine State", "\U0001F31E", "#0a7a7a", "#e07a1f"),
+    "GA": ("The Peach State", "\U0001F351", "#c2492a", "#2f6b3a"), "HI": ("The Aloha State", "\U0001F33A", "#0a7a6a", "#c2185b"),
+    "ID": ("The Gem State", "\U0001F954", "#1d5c63", "#6b4f1d"), "IL": ("The Prairie State", "\U0001F33D", "#1c4f8c", "#b3562a"),
+    "IN": ("The Hoosier State", "\U0001F3C1", "#1c3f7a", "#b88a00"), "IA": ("The Hawkeye State", "\U0001F33E", "#a8741a", "#1c4f8c"),
+    "KS": ("The Sunflower State", "\U0001F33B", "#9a6b00", "#1c3f7a"), "KY": ("The Bluegrass State", "\U0001F40E", "#1f4e8c", "#2f6b3a"),
+    "LA": ("The Pelican State", "\U0001F3B7", "#5b2a86", "#b88a00"), "ME": ("The Pine Tree State", "\U0001F99E", "#1f5a3a", "#b3302a"),
+    "MD": ("The Old Line State", "\U0001F980", "#b3202a", "#b88a00"), "MA": ("The Bay State", "\u26F5", "#1c3f7a", "#8c1d2c"),
+    "MI": ("The Great Lakes State", "\U0001F697", "#1c4f8c", "#b88a00"), "MN": ("Land of 10,000 Lakes", "\U0001F6F6", "#1f5a8c", "#2f6b3a"),
+    "MS": ("The Magnolia State", "\U0001F33C", "#1c3f7a", "#9e1b32"), "MO": ("The Show-Me State", "\U0001F309", "#9e1b32", "#1c3f7a"),
+    "MT": ("Big Sky Country", "\U0001F9AC", "#1f4e8c", "#2f6b3a"), "NE": ("The Cornhusker State", "\U0001F33D", "#9e2a1b", "#8a6a00"),
+    "NV": ("The Silver State", "\U0001F3B0", "#1f4e8c", "#5a6670"), "NH": ("The Granite State", "\U0001F342", "#1c3f7a", "#8a4a1b"),
+    "NJ": ("The Garden State", "\U0001F33F", "#8a6a00", "#1c3f7a"), "NM": ("Land of Enchantment", "\U0001F336\uFE0F", "#b3302a", "#b88a00"),
+    "NY": ("The Empire State", "\U0001F5FD", "#1c3f7a", "#b3562a"), "NC": ("The Tar Heel State", "\u2708\uFE0F", "#1f5a8c", "#8c1d2c"),
+    "ND": ("The Peace Garden State", "\U0001F33E", "#1f4e8c", "#8a6a00"), "OH": ("The Buckeye State", "\U0001F330", "#9e1b32", "#1c3f7a"),
+    "OK": ("The Sooner State", "\U0001F6E2\uFE0F", "#1c5f8c", "#8a4a1b"), "OR": ("The Beaver State", "\U0001F332", "#1f5a3a", "#1c3f7a"),
+    "PA": ("The Keystone State", "\U0001F514", "#1c3f7a", "#b88a00"), "RI": ("The Ocean State", "\u2693", "#1f5a8c", "#8a6a00"),
+    "SC": ("The Palmetto State", "\U0001F334", "#1c4f8c", "#2f6b3a"), "SD": ("The Mount Rushmore State", "\U0001F5FF", "#1f5a8c", "#8a4a1b"),
+    "TN": ("The Volunteer State", "\U0001F3B8", "#b3302a", "#1c3f7a"), "TX": ("The Lone Star State", "\u2B50", "#1c3f7a", "#b3202a"),
+    "UT": ("The Beehive State", "\U0001F3DC\uFE0F", "#b3562a", "#1c3f7a"), "VT": ("The Green Mountain State", "\U0001F341", "#1f5a3a", "#b3562a"),
+    "VA": ("Old Dominion", "\U0001F3DB\uFE0F", "#1c3f7a", "#8c1d2c"), "WA": ("The Evergreen State", "\U0001F332", "#1f5a4a", "#1c4f8c"),
+    "WV": ("The Mountain State", "\u26F0\uFE0F", "#1c4f8c", "#8a6a00"), "WI": ("America's Dairyland", "\U0001F9C0", "#9a6b00", "#8c1d2c"),
+    "WY": ("The Cowboy State", "\U0001F920", "#1c3f7a", "#8c1d2c"), "PR": ("La Isla del Encanto", "\U0001F334", "#1f5a8c", "#b3202a"),
+    "GU": ("Where America's Day Begins", "\U0001F33A", "#1c3f7a", "#b3302a"),
+}
+
+
+def _lum(h):
+    r, g, b = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def readable(h):
+    """Darken a color until white text on it has contrast of at least 4.5:1."""
+    while 1.05 / (_lum(h) + 0.05) < 4.5:
+        h = "#%02x%02x%02x" % tuple(int(int(h[i:i + 2], 16) * 0.9) for i in (1, 3, 5))
+    return h
+
+
+STATE_CSS = """
+.shero{position:relative;overflow:hidden;margin:4px 0 6px;padding:24px 26px 20px;border-radius:20px;color:#fff;background:linear-gradient(135deg,var(--st),var(--st2));box-shadow:var(--shadow)}
+.shero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.22) 2px,transparent 2.5px);background-size:22px 22px;opacity:.5;pointer-events:none}
+.shero>*{position:relative}.shero h1{color:#fff;margin:2px 0 10px;max-width:22ch}.shero .lead{color:rgba(255,255,255,.92);margin:0 0 6px;max-width:68ch}
+.shero .seyebrow{display:inline-block;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px}
+.shero .semoji{position:absolute;right:20px;top:6px;font-size:96px;line-height:1;opacity:.9;transform:rotate(10deg);pointer-events:none}
+.wrap{--accent:var(--st)}
+.stateth .card{border-top:4px solid var(--st)}
+.stateth .tile{border-top:3px solid var(--st)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .wrap{--accent:color-mix(in srgb,var(--st) 55%,#fff)}}
+:root[data-theme="dark"] .wrap{--accent:color-mix(in srgb,var(--st) 55%,#fff)}
+@media(max-width:640px){.shero{padding:20px 18px 16px}.shero .semoji{font-size:64px;right:12px}.shero h1{max-width:14ch}}
+"""
+
+
 CAT_NAMES = {"vehicle": "cars and trucks", "boat": "boats", "outboard": "outboard motors", "trailer": "trailers", "motorcycle": "motorcycles and ATVs",
              "rv": "RVs", "aircraft": "aircraft", "equipment": "equipment"}
 
@@ -256,7 +317,7 @@ def stats_block(rows, subject, now, place="", show_types=False, show_states=Fals
             % (e(subject.capitalize()), e(" ".join(sent)), tiles_html, extra))
 
 
-def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None):
+def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None, theme=None):
     cards = "".join(card(l) for l in rows[:MAX_CARDS])
     if cards:
         body = '<ul class="grid">%s</ul>' % cards
@@ -267,11 +328,20 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
         body, more = body_html, ""
     links = "".join('<li><a href="%s">%s</a></li>' % (e(u), e(t)) for u, t in extra_links)
     upd = ("Updated %s" % updated) if updated else ""
+    lead = "".join('<p class="lead">%s</p>' % e(p) for p in intro)
+    head_html = "<h1>%s</h1>%s" % (e(h1), lead)
+    extra_css = ""
+    if theme:
+        nick, emoji, c1, c2 = theme
+        c1, c2 = readable(c1), readable(c2)
+        head_html = ('<header class="shero"><span class="semoji" aria-hidden="true">%s</span><span class="seyebrow">%s</span><h1>%s</h1>%s</header>'
+                     % (emoji, e(nick), e(h1), lead))
+        extra_css = STATE_CSS + ":root{--st:%s;--st2:%s}" % (c1, c2)
     doc = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
            '%s<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s%s">%s'
            '<meta property="og:type" content="website"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s%s">'
-           '%s<style>%s</style></head><body><div class="wrap">%s'
-           '<p class="crumbs"><a href="/">Auctions</a> &rsaquo; %s</p><h1>%s</h1>%s%s%s'
+           '%s<style>%s</style></head><body><div class="wrap%s">%s'
+           '<p class="crumbs"><a href="/">Auctions</a> &rsaquo; %s</p>%s%s%s'
            '<!-- AD SPACE: top banner. Paste your ad code inside this div. --><div class="ad ad-top" aria-label="Advertisement">Ad space</div>'
            '<p class="meta-line">%s listing%s &middot; %s</p><p class="meta-line">Disclosure: some eBay links are affiliate links, so we may earn a commission if you buy, at no extra cost to you.</p>%s'
            '<!-- AD SPACE: bottom banner. Paste your ad code inside this div. --><div class="ad ad-bottom" aria-label="Advertisement">Ad space</div>'
@@ -279,8 +349,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
            '<footer>Deal1Cars is an independent site and is not affiliated with GSA, GSA Auctions or eBay. Listing details, prices and end times come from those sites and can change, so confirm on the original listing before you bid. <a href="/privacy-policy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms of Use</a></footer>'
            '<div class="mobnav"><a href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/tax-return.html">Tax Estimate</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
-        e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS, BAR, e(h1.split(":")[0]), e(h1),
-        "".join('<p class="lead">%s</p>' % e(p) for p in intro), more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
+        e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + extra_css, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
     if body_html is not None:  # parts page: no ad placeholders, and the banner carries the page's h1
         doc = doc.replace("<h1>%s</h1>" % e(h1), "", 1)
         doc = re.sub(r'<!-- AD SPACE:[^>]*-->\s*<div class="ad [^"]*"[^>]*>Ad space</div>', "", doc)
@@ -497,7 +566,7 @@ def main():
         page(os.path.join(OUT_DIR, slug + ".html"), "%s | Deal1Cars" % h1,
              "%d government surplus and eBay Motors auctions in %s: cars, trucks, boats and more. Updated hourly." % (len(rows), name),
              h1, intro, rows, len(rows), "state=%s" % s, updated, type_links + [("/", "All auctions")], path, False,
-             stats_block(rows, "listings", now, " in " + name, show_types=True))
+             stats_block(rows, "listings", now, " in " + name, show_types=True), None, STATE_THEME.get(s))
         written.append(path)
 
     tp = parts_page(now, updated)
