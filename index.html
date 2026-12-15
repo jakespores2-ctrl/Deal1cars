@@ -207,6 +207,8 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
 .hero { background-image: radial-gradient(circle at 8% 62%, rgba(255,255,255,.6) 0 2px, transparent 3px), radial-gradient(circle at 21% 80%, rgba(255,255,255,.45) 0 1.5px, transparent 2.5px), radial-gradient(circle at 37% 55%, rgba(255,255,255,.5) 0 2px, transparent 3px), radial-gradient(circle at 52% 85%, rgba(255,255,255,.4) 0 1.5px, transparent 2.5px), radial-gradient(circle at 66% 58%, rgba(255,255,255,.55) 0 2px, transparent 3px), radial-gradient(circle at 79% 82%, rgba(255,255,255,.45) 0 1.5px, transparent 2.5px), radial-gradient(circle at 92% 60%, rgba(255,255,255,.6) 0 2px, transparent 3px), radial-gradient(900px 300px at 85% -20%, rgba(255,255,255,.14), transparent 60%), linear-gradient(135deg, var(--hero-a), var(--hero-b)); }
 .sitebar .brand { position: relative; }
 .sitebar .brand::before { content: ""; position: absolute; left: -8px; top: -13px; width: 32px; height: 26px; transform: rotate(-14deg); pointer-events: none; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 62'><path d='M6 46 Q30 -26 84 22 L92 40 Z' fill='%23e8423f'/><rect x='0' y='36' width='96' height='22' rx='11' fill='%23fff'/><circle cx='88' cy='20' r='12' fill='%23fff'/></svg>") no-repeat center / contain; }
+/* Phones: keep the banner short. Hide the description line and the three buttons. */
+@media (max-width: 640px) { .hero > p, .hero-cta { display: none; } }
 @media (max-width: 640px) { .sitebar .brand::before { left: -8px; top: -14px; width: 38px; height: 31px; } }
 </style>
 </head>
