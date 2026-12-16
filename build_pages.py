@@ -370,21 +370,23 @@ PARTS_SECTIONS = [
 PARTS_TOTAL = int(os.environ.get("PARTS_TOTAL", "1700"))  # most listings shown on the Tools & Parts page
 PARTS_ICON = {"tools": "\U0001F527", "auto-parts": "\U0001F699", "boat-parts": "\u26F5", "gov": "\U0001F3DB\uFE0F"}
 PHONE_CSS = """
-@media(max-width:640px){
-:root,:root[data-theme="light"],:root[data-theme="dark"]{color-scheme:dark;--bg:#0f151b;--surface:#18212a;--fg:#eef3f6;--muted:#93a4b3;--line:rgba(255,255,255,.08);--accent:#43d3be;--accent-fg:#06211d;--soft:#1d2a33;--hi:#ffb35c;--gsa:#8db8f0;--gsa-bg:#162a45;--ebay:#eba4d2;--ebay-bg:#3a1830;--shadow:none}
+:root,:root[data-theme="light"],:root[data-theme="dark"]{color-scheme:dark;--bg:#0f151b;--surface:#18212a;--fg:#eef3f6;--muted:#93a4b3;--line:rgba(255,255,255,.08);--accent:#43d3be;--accent-fg:#06211d;--soft:#1d2a33;--hi:#ffb35c;--gsa:#8db8f0;--gsa-bg:#162a45;--ebay:#eba4d2;--ebay-bg:#3a1830;--shadow:none;--shadow-up:0 10px 30px rgba(0,0,0,.35)}
 html,body{background:var(--bg);color:var(--fg)}
-.wrap{padding:10px 14px 40px}
-.sitebar{background:transparent;border:0;box-shadow:none;padding:4px 2px;justify-content:flex-start}
-.sitebar .brand{font-size:21px;gap:10px;margin:0}.sitebar .brand img{width:38px;height:38px;border-radius:11px}
+.sitebar{border-radius:18px}.sitebar .brand img{border-radius:12px}
 .card{border:0;border-radius:22px;box-shadow:none}.thumb{aspect-ratio:4/3}.body{padding:14px 16px 16px}
 .view{background:rgba(67,211,190,.14);color:var(--accent);border-radius:14px}
 .tile{border-radius:16px}.empty{border-radius:22px}
 .links a{background:var(--surface);border-color:var(--line)}
 .badge.dealer{color:#f0c46a;background:#3a2a0a}
-.ad{display:none}
 .wrap.stateth{--accent:color-mix(in srgb,var(--st) 55%,#fff)}
 .phero{border-radius:22px}.pbar{border-radius:20px}
+.pchips .deal{color:#7be0a0;border-color:#7be0a0;background:rgba(123,224,160,.1)}.pchips .deal[aria-pressed="true"]{background:#7be0a0;color:#06211d}
 .pbar input,.pbar select{background:#0f151b;color:var(--fg);border:1px solid var(--line);border-radius:14px}
+@media(max-width:640px){
+.wrap{padding:10px 14px 40px}
+.sitebar{background:transparent;border:0;box-shadow:none;padding:4px 2px;justify-content:flex-start}
+.sitebar .brand{font-size:21px;gap:10px;margin:0}.sitebar .brand img{width:38px;height:38px;border-radius:11px}
+.ad{display:none}
 }
 """
 
