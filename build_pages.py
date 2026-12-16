@@ -248,6 +248,27 @@ STATE_CSS = """
 """
 
 
+TYPE_THEME = {
+    "government-surplus-trucks": ("Work trucks", "\U0001F6FB", "#c2410c", "#7c2d12"),
+    "government-surplus-suvs-and-vans": ("Fleet SUVs and vans", "\U0001F690", "#0f766e", "#164e63"),
+    "government-surplus-cars-and-trucks": ("Every ride in one list", "\U0001F697", "#1d4ed8", "#4c1d95"),
+    "boats-at-auction": ("Out on the water", "\u26F5", "#0369a1", "#0e7490"),
+    "outboard-motors-at-auction": ("Power for the stern", "\U0001F30A", "#0e7490", "#1e3a8a"),
+    "trailers-at-auction": ("Haul it home", "\U0001F69B", "#a16207", "#78350f"),
+    "motorcycles-and-atvs-at-auction": ("Two wheels and four", "\U0001F3CD\uFE0F", "#b91c1c", "#831843"),
+    "rvs-and-motorhomes-at-auction": ("Home on the road", "\U0001F3D5\uFE0F", "#15803d", "#14532d"),
+    "aircraft-at-auction": ("Take to the skies", "\u2708\uFE0F", "#4338ca", "#0c4a6e"),
+    "heavy-equipment-at-auction": ("Built to work", "\U0001F69C", "#b45309", "#44403c"),
+}
+TYPE_CSS = """
+.shero{padding:16px 22px 14px;margin:2px 0 10px}.shero h1{font-size:clamp(22px,3.4vw,32px);margin:6px 0 6px;max-width:30ch}
+.shero .lead{font-size:15px;margin:0;max-width:60ch}.shero .semoji{font-size:72px;top:4px;right:18px}
+.shero:after{content:"";position:absolute;right:-40px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12)}
+.wrap>.cta{display:inline-block;margin:0 0 10px;padding:8px 16px;font-size:14px}
+.more-info{margin:26px 0 8px;padding-top:6px}.more-info p{color:var(--muted);max-width:70ch}
+@media(max-width:640px){.shero{padding:14px 16px 12px}.shero .semoji{font-size:48px;right:10px}.shero h1{max-width:16ch;font-size:22px}.shero .lead{font-size:14px}}
+"""
+
 CAT_NAMES = {"vehicle": "cars and trucks", "boat": "boats", "outboard": "outboard motors", "trailer": "trailers", "motorcycle": "motorcycles and ATVs",
              "rv": "RVs", "aircraft": "aircraft", "equipment": "equipment"}
 
@@ -319,7 +340,7 @@ def stats_block(rows, subject, now, place="", show_types=False, show_states=Fals
             % (e(subject.capitalize()), e(" ".join(sent)), tiles_html, extra))
 
 
-def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None, theme=None):
+def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None, theme=None, compact=False):
     cards = "".join(card(l) for l in rows[:MAX_CARDS])
     if cards:
         body = '<ul class="grid">%s</ul>' % cards
@@ -330,7 +351,14 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
         body, more = body_html, ""
     links = "".join('<li><a href="%s">%s</a></li>' % (e(u), e(t)) for u, t in extra_links)
     upd = ("Updated %s" % updated) if updated else ""
-    lead = "".join('<p class="lead">%s</p>' % e(p) for p in intro)
+    below = ""
+    if compact:
+        lead = '<p class="lead">%s</p>' % e(intro[0]) if intro else ""
+        below = '<section class="more-info">%s%s</section>' % ("".join("<p>%s</p>" % e(p) for p in intro[1:]), stats)
+        stats = ""
+        body = body + below
+    else:
+        lead = "".join('<p class="lead">%s</p>' % e(p) for p in intro)
     head_html = "<h1>%s</h1>%s" % (e(h1), lead)
     extra_css = ""
     if theme:
@@ -338,7 +366,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
         c1, c2 = readable(c1), readable(c2)
         head_html = ('<header class="shero"><span class="semoji" aria-hidden="true">%s</span><span class="seyebrow">%s</span><h1>%s</h1>%s</header>'
                      % (emoji, e(nick), e(h1), lead))
-        extra_css = STATE_CSS + ":root{--st:%s;--st2:%s}" % (c1, c2)
+        extra_css = STATE_CSS + ":root{--st:%s;--st2:%s}" % (c1, c2) + (TYPE_CSS if compact else "")
     doc = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
            '%s<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s%s">%s'
            '<meta property="og:type" content="website"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s%s">'
@@ -352,6 +380,10 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
            '<div class="mobnav"><a href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/tax-return.html">Tax Estimate</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
         e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + extra_css + PHONE_CSS, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
+    if compact:  # type pages: listings first, no top ad, disclosure moves under the grid
+        doc = re.sub(r'<!-- AD SPACE: top banner[^>]*-->\s*<div class="ad ad-top"[^>]*>Ad space</div>', "", doc)
+        disc = '<p class="meta-line">Disclosure: some eBay links are affiliate links, so we may earn a commission if you buy, at no extra cost to you.</p>'
+        doc = doc.replace(disc, "", 1).replace('<section class="links">', disc + '<section class="links">', 1)
     if body_html is not None:  # parts page: no ad placeholders, and the banner carries the page's h1
         doc = doc.replace("<h1>%s</h1>" % e(h1), "", 1)
         doc = re.sub(r'<!-- AD SPACE:[^>]*-->\s*<div class="ad [^"]*"[^>]*>Ad space</div>', "", doc)
@@ -574,7 +606,7 @@ def main():
         path = "/browse/%s.html" % slug
         page(os.path.join(OUT_DIR, slug + ".html"), title, desc, h1, intro, rows, n, home_q, updated,
              [l for l in type_links if l[0] != path] + [("/", "All auctions")] + state_links[:12], path, n == 0,
-             stats_block(rows, short, now, "", show_states=True))
+             stats_block(rows, short, now, "", show_states=True), None, TYPE_THEME.get(slug), True)
         if n:
             written.append(path)
             built_types += 1
