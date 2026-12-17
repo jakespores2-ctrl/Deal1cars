@@ -248,6 +248,19 @@ STATE_CSS = """
 """
 
 
+OEDRO_URL = "https://www.awin1.com/cread.php?awinmid=28349&awinaffid=3188683"
+PARTNER_CSS = """
+.partner{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:22px 0 8px;padding:16px 20px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.partner b{display:block;font-size:17px;margin:2px 0 4px}.partner p{margin:0;color:var(--muted);font-size:14px;max-width:62ch}
+.partner .ptag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.partner .pbtn{background:var(--accent);color:var(--accent-fg);font-weight:600;padding:10px 18px;border-radius:14px;text-decoration:none;white-space:nowrap}
+"""
+def partner_card(url=OEDRO_URL):
+    return ('<aside class="partner"><div><span class="ptag">Partner offer</span><b>Aftermarket car parts and accessories at Oedro</b>'
+            '<p>Headlights, taillights and other upgrades for your next project vehicle. We may earn a commission if you buy through this link, at no extra cost to you.</p></div>'
+            '<a class="pbtn" href="%s" target="_blank" rel="sponsored nofollow noopener noreferrer">Shop Oedro &#8599;</a></aside>' % e(url))
+PARTNER_SLUGS = ("government-surplus-trucks", "government-surplus-suvs-and-vans", "government-surplus-cars-and-trucks")
+
 TYPE_THEME = {
     "government-surplus-trucks": ("Work trucks", "\U0001F6FB", "#c2410c", "#7c2d12"),
     "government-surplus-suvs-and-vans": ("Fleet SUVs and vans", "\U0001F690", "#0f766e", "#164e63"),
@@ -384,6 +397,8 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
         doc = re.sub(r'<!-- AD SPACE: top banner[^>]*-->\s*<div class="ad ad-top"[^>]*>Ad space</div>', "", doc)
         disc = '<p class="meta-line">Disclosure: some eBay links are affiliate links, so we may earn a commission if you buy, at no extra cost to you.</p>'
         doc = doc.replace(disc, "", 1).replace('<section class="links">', disc + '<section class="links">', 1)
+    if body_html is not None or any(canonical_path.endswith("/%s.html" % sl) for sl in PARTNER_SLUGS):
+        doc = doc.replace('<section class="links">', partner_card() + '<section class="links">', 1).replace("</style>", PARTNER_CSS + "</style>", 1)
     if body_html is not None:  # parts page: no ad placeholders, and the banner carries the page's h1
         doc = doc.replace("<h1>%s</h1>" % e(h1), "", 1)
         doc = re.sub(r'<!-- AD SPACE:[^>]*-->\s*<div class="ad [^"]*"[^>]*>Ad space</div>', "", doc)
