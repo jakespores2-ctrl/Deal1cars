@@ -1,0 +1,18 @@
+/* Midnight dark look shared by calculator, guide and info pages */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{color-scheme:dark;--bg:#0f151b;--surface:#18212a;--fg:#eef3f6;--muted:#93a4b3;--line:rgba(255,255,255,.08);--accent:#43d3be;--accent-fg:#06211d;--soft:#1d2a33;--hi:#ffb35c;--gsa:#8db8f0;--gsa-bg:#162a45;--ebay:#eba4d2;--ebay-bg:#3a1830;--shadow:none}
+html,body{background:var(--bg);color:var(--fg)}
+.sitebar{border-radius:18px;box-shadow:none}.sitebar .brand img{border-radius:12px}
+.panel,.card,.note,.tile,.site,.links a,.box,.result,.results,.summary,fieldset{background:var(--surface);border-color:var(--line);border-radius:18px;box-shadow:none}
+.note{border-left:4px solid var(--accent)}
+input,select,textarea{background:#0f151b;color:var(--fg);border:1px solid var(--line);border-radius:12px}
+input::placeholder{color:var(--muted)}
+button.k,.k{border-radius:12px}
+.tbl th,.tbl td{border-color:var(--line)}
+a{color:var(--accent)}
+.ad{border-color:var(--line)}
+@media(max-width:640px){
+.wrap{padding-left:14px;padding-right:14px}
+.sitebar{background:transparent;border:0;padding:4px 2px;justify-content:flex-start}
+.sitebar .brand{font-size:21px;gap:10px;margin:0}.sitebar .brand img{width:38px;height:38px;border-radius:11px}
+.ad{display:none}
+}
