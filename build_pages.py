@@ -259,6 +259,17 @@ def partner_card(url=OEDRO_URL):
     return ('<aside class="partner"><div><span class="ptag">Partner offer</span><b>Aftermarket car parts and accessories at Oedro</b>'
             '<p>Headlights, taillights and other upgrades for your next project vehicle. We may earn a commission if you buy through this link, at no extra cost to you.</p></div>'
             '<a class="pbtn" href="%s" target="_blank" rel="sponsored nofollow noopener noreferrer">Shop Oedro &#8599;</a></aside>' % e(url))
+AD_CSS = """
+.oad{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap;position:relative;margin:22px 0 8px;padding:18px 22px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#111827,#1e3a8a 55%,#0ea5e9);overflow:hidden;min-height:90px}
+.oad:before{content:"";position:absolute;right:-30px;top:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
+.oad .olab{position:absolute;top:6px;right:12px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.oad .ot{position:relative;font-size:19px;font-weight:700;line-height:1.25}.oad .os{position:relative;display:block;font-size:13px;font-weight:400;color:rgba(255,255,255,.85);margin-top:3px}
+.oad .ob{position:relative;background:#fff;color:#0b2a5b;font-weight:700;padding:10px 18px;border-radius:12px;white-space:nowrap}
+"""
+def ad_banner(url=OEDRO_URL):
+    return ('<a class="oad" href="%s" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="Advertisement: Oedro auto parts">'
+            '<span class="olab">Advertisement</span><span class="ot">Upgrade your ride with aftermarket parts<span class="os">Headlights, taillights and accessories at Oedro</span></span>'
+            '<span class="ob">Shop now &#8599;</span></a>' % e(url))
 PARTNER_SLUGS = ("government-surplus-trucks", "government-surplus-suvs-and-vans", "government-surplus-cars-and-trucks")
 
 TYPE_THEME = {
@@ -397,8 +408,10 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
         doc = re.sub(r'<!-- AD SPACE: top banner[^>]*-->\s*<div class="ad ad-top"[^>]*>Ad space</div>', "", doc)
         disc = '<p class="meta-line">Disclosure: some eBay links are affiliate links, so we may earn a commission if you buy, at no extra cost to you.</p>'
         doc = doc.replace(disc, "", 1).replace('<section class="links">', disc + '<section class="links">', 1)
-    if body_html is not None or any(canonical_path.endswith("/%s.html" % sl) for sl in PARTNER_SLUGS):
+    if body_html is not None:
         doc = doc.replace('<section class="links">', partner_card() + '<section class="links">', 1).replace("</style>", PARTNER_CSS + "</style>", 1)
+    elif any(canonical_path.endswith("/%s.html" % sl) for sl in PARTNER_SLUGS):
+        doc = re.sub(r'<div class="ad ad-bottom"[^>]*>Ad space</div>', lambda m: ad_banner(), doc, count=1).replace("</style>", AD_CSS + "</style>", 1)
     if body_html is not None:  # parts page: no ad placeholders, and the banner carries the page's h1
         doc = doc.replace("<h1>%s</h1>" % e(h1), "", 1)
         doc = re.sub(r'<!-- AD SPACE:[^>]*-->\s*<div class="ad [^"]*"[^>]*>Ad space</div>', "", doc)
