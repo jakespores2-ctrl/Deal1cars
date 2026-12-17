@@ -106,7 +106,7 @@ a { color: var(--accent); }
 .fhead h2 { font-family: var(--font-display); font-size: 22px; margin: 0; }
 .fhead a { font-size: 14px; font-weight: 600; text-decoration: none; }
 .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 16px; }
-.fgrid .card:nth-child(n+5) { display: none; }
+.fgrid .card:nth-child(n+4) { display: none; }
 .ad { margin: 20px 0; min-height: 90px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 12px; }
 .status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin: 18px 4px 12px; color: var(--muted); font-size: 13px; }
 .status strong { color: var(--fg); font-size: 15px; }
@@ -574,10 +574,11 @@ html, body { background: var(--bg); color: var(--fg); }
     live.sort(function (a, b) { var da = endDate(a), db = endDate(b); return (da ? da.getTime() : 9e15) - (db ? db.getTime() : 9e15); });
     var withImg = live.filter(function (l) { return safeUrl(l.image); });
     var pool = withImg, pick = [];  // home page rows only show listings that have a photo
-    ["gsa", "ebay"].forEach(function (src) { pool.filter(function (l) { return l.source === src; }).slice(0, 2).forEach(function (l) { pick.push(l); }); });
+    var gs = pool.filter(function (l) { return l.source === "gsa"; }), eb = pool.filter(function (l) { return l.source === "ebay"; });
+    [gs[0], eb[0], eb[1], gs[1], eb[2]].forEach(function (l) { if (l) pick.push(l); });  // top 3 shown = 1 GSA (if available) + 2 eBay, GSA spares fill in if a photo fails
     pool.forEach(function (l) { if (pick.length < 12 && pick.indexOf(l) < 0) pick.push(l); });
     var seq = ++rowSeq.feat;
-    pickLoadable(pick, 4, function (good) {
+    pickLoadable(pick, 3, function (good) {
       if (seq !== rowSeq.feat) return;
       var g = $("fgrid"); g.textContent = "";
       good.forEach(function (l) { l._mi = null; g.appendChild(buildCard(l)); });
