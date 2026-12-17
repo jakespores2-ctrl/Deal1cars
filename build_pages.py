@@ -264,6 +264,7 @@ AD_CSS = """
 .oad:before{content:"";position:absolute;right:-30px;top:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
 .oad .olab{position:absolute;top:6px;right:12px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)}
 .oad .ot{position:relative;font-size:19px;font-weight:700;line-height:1.25}.oad .os{position:relative;display:block;font-size:13px;font-weight:400;color:rgba(255,255,255,.85);margin-top:3px}
+@media(max-width:640px){.oad{padding:14px 16px;min-height:0}.oad .ot{font-size:16px}.oad .ob{padding:8px 14px}}
 .oad .ob{position:relative;background:#fff;color:#0b2a5b;font-weight:700;padding:10px 18px;border-radius:12px;white-space:nowrap}
 """
 def ad_banner(url=OEDRO_URL):
@@ -410,8 +411,8 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
         doc = doc.replace(disc, "", 1).replace('<section class="links">', disc + '<section class="links">', 1)
     if body_html is not None:
         doc = doc.replace('<section class="links">', partner_card() + '<section class="links">', 1).replace("</style>", PARTNER_CSS + "</style>", 1)
-    elif any(canonical_path.endswith("/%s.html" % sl) for sl in PARTNER_SLUGS):
-        doc = re.sub(r'<div class="ad ad-bottom"[^>]*>Ad space</div>', lambda m: ad_banner(), doc, count=1).replace("</style>", AD_CSS + "</style>", 1)
+    else:
+        doc = re.sub(r'<div class="ad ad-(?:top|bottom)"[^>]*>Ad space</div>', lambda m: ad_banner(), doc).replace("</style>", AD_CSS + "</style>", 1)
     if body_html is not None:  # parts page: no ad placeholders, and the banner carries the page's h1
         doc = doc.replace("<h1>%s</h1>" % e(h1), "", 1)
         doc = re.sub(r'<!-- AD SPACE:[^>]*-->\s*<div class="ad [^"]*"[^>]*>Ad space</div>', "", doc)
