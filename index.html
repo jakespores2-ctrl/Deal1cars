@@ -264,6 +264,9 @@ html, body { background: var(--bg); color: var(--fg); }
 @media(max-width:640px){.oad{padding:14px 16px;min-height:0}.oad .ot{font-size:16px}.oad .ob{padding:8px 14px}}
 .oad .ob{position:relative;background:#fff;color:#0b2a5b;font-weight:700;padding:10px 18px;border-radius:12px;white-space:nowrap}
 @media(max-width:640px){.oad{padding:14px 16px;min-height:0}.oad .ot{font-size:16px}.oad .ob{padding:8px 14px}}
+.kwq { grid-column: 1 / -1; }
+.toolsm { display: none; }
+@media (max-width: 640px) { .toolsm { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 4px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, #f6c15b, #f2994a 65%, #e8793a); color: #1d1405; font-size: 18px; text-decoration: none; box-shadow: 0 4px 0 #b9651f; } .toolsm:active { transform: translateY(2px); box-shadow: 0 2px 0 #b9651f; } .toolsm b { position: relative; font-weight: 800; letter-spacing: .01em; } .toolsm .tt { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.18)); } .toolsm .tl { transform: rotate(-18deg); } .toolsm .tm { transform: rotate(14deg); } .toolsm .tr { transform: rotate(18deg); } .toolsm .tx { transform: rotate(-10deg); } }
 </style>
 </head>
 <body>
@@ -290,10 +293,12 @@ html, body { background: var(--bg); color: var(--fg); }
     <div class="fhead"><h2>Ending soon</h2><a href="#find">Search all listings &darr;</a></div>
     <div class="fgrid" id="fgrid"></div>
   </section>
+  <a class="toolsm" href="browse/tools-and-parts.html"><span class="tt tl" aria-hidden="true">&#128296;</span><span class="tt tm" aria-hidden="true">&#129691;</span><b>Tools &amp; Parts</b><span class="tt tr" aria-hidden="true">&#128295;</span><span class="tt tx" aria-hidden="true">&#9881;&#65039;</span></a>
 
   <section class="panel" id="find" aria-label="Search listings">
-    <div hidden><input id="q" type="hidden"><select id="src"><option value="">All sources</option></select></div>
+    <div hidden><select id="src"><option value="">All sources</option></select></div>
     <div class="row rx">
+      <div class="kwq"><label for="q">Vehicle name</label><input id="q" type="search" maxlength="60" placeholder="Search by name, e.g. Ford F-150, pontoon, Yamaha" autocomplete="off" enterkeyhint="search"></div>
       <div><label for="st">State</label><select id="st"><option value="">All states</option></select></div>
       <div><label for="max">Max price</label><input id="max" type="number" min="0" step="500" inputmode="numeric" placeholder="No limit"></div>
       <div><label for="sort">Sort by</label><select id="sort"><option value="mix">Mixed (shuffled)</option><option value="end">Ending soonest</option><option value="near" id="optnear" hidden>Nearest first</option><option value="pl">Price: low to high</option><option value="ph">Price: high to low</option><option value="yr">Newest model year</option></select></div>
@@ -693,7 +698,7 @@ html, body { background: var(--bg); color: var(--fg); }
         var st = $("status"); if (st && st.scrollIntoView) st.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       $("go").addEventListener("click", doSearch);
-      ["zip", "max"].forEach(function (id) { $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doSearch(); } }); });
+      ["q", "zip", "max"].forEach(function (id) { $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doSearch(); } }); });
       $("reset").addEventListener("click", onReset);
       try {
         var qs = new URLSearchParams(location.search);
