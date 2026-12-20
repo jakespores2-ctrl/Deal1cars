@@ -133,6 +133,9 @@ BAR = ('<div class="sitebar"><a class="brand" href="/"><img src="/favicon.svg" a
 SRC = {"gsa": "GSA Auctions", "ebay": "eBay Motors", "dealer": "For sale"}
 
 
+VEHICLE_JUNK_RE = re.compile(r"(?<!\w)(?:a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?)(?!\w)", re.I)
+
+
 def e(s):
     return html.escape(str(s if s is not None else ""), quote=True)
 
@@ -606,7 +609,7 @@ def main():
         return 0
     now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
     junk = re.compile(r"\b(?:oil cans?|glass bottles?|brochures?|toys?|bottles?|tins?)\b", re.I)
-    listings = [l for l in data.get("listings", []) if l.get("title") and is_future(l, now)
+    listings = [l for l in data.get("listings", []) if l.get("title") and not VEHICLE_JUNK_RE.search(l["title"]) and is_future(l, now)
                 and not junk.search("%s %s" % (l.get("title") or "", l.get("desc") or ""))]
     listings.sort(key=parse_end)
     updated = ""

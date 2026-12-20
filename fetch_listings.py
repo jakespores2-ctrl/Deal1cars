@@ -54,6 +54,11 @@ JUNK_PHRASES = ["oil can", "oil cans", "glass bottle", "glass bottles", "brochur
 JUNK_RE = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in JUNK_PHRASES) + r")\b", re.I)
 
 
+# Words to keep out of the vehicle, boat and aircraft pages (checked on the title only, so a boat description
+# that says "ships on a pallet" is not lost). The Tools & Parts page is not affected.
+VEHICLE_JUNK_RE = re.compile(r"(?<!\w)(?:a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?)(?!\w)", re.I)
+
+
 def is_junk(rec):
     return bool(JUNK_RE.search("%s %s" % (rec.get("title") or "", rec.get("desc") or "")))
 CAT_RES = [(c, word_re(w.split())) for c, w in CATS]
@@ -947,7 +952,7 @@ def main():
         return 1
 
     before = len(listings)
-    listings = [l for l in listings if not is_junk(l)]
+    listings = [l for l in listings if not is_junk(l) and not VEHICLE_JUNK_RE.search(l.get("title") or "")]
     if len(listings) != before:
         log("Removed %d unrelated listings (oil cans, glass bottles, brochures and similar)." % (before - len(listings)))
 
