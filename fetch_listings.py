@@ -608,7 +608,7 @@ def ebay_parts_records(resp, kind, fixed, label):
 def fetch_parts_ebay(client_id, secret, campaign):
     token = ebay_token(client_id, secret)
     passes = [("tools", "Tools", "EBAY_US", "eBay", {"category_ids": TOOLS_CATEGORY}),
-              ("auto-parts", "Auto parts", "EBAY_MOTORS_US", "eBay Motors", {"category_ids": AUTOPARTS_CATEGORY}),
+              ("auto-parts", "Auto parts", "EBAY_MOTORS_US", "eBay Motors", {"category_ids": AUTOPARTS_CATEGORY, "q": "car truck part"}),
               ("boat-parts", "Boat and outboard parts", "EBAY_MOTORS_US", "eBay Motors", {"q": "boat parts"})]
     items, seen = [], set()
     for kind, name, market, label, base in passes:
@@ -834,6 +834,69 @@ def slim(rec):
     return out
 
 
+TOWNS_PER_RUN = int(os.environ.get("EBAY_TOWNS_PER_RUN", "40"))  # eBay item lookups per hourly run (keeps the daily call count low)
+
+
+def enrich_towns(listings, client_id, secret, campaign):
+    """eBay search results hide the town (only a masked ZIP). The single-item call has it, so look up a few
+    listings per run, soonest-ending first, and remember them in geo_cache.json (keys "i:<itemId>")."""
+    try:
+        with open(GEO_FILE, encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    ebay = [l for l in listings if l.get("source") == "ebay" and str(l.get("id", "")).startswith("ebay-")]
+    live = {"i:" + l["id"][5:] for l in ebay}
+    for k in [k for k in cache if k.startswith("i:") and k not in live]:
+        del cache[k]  # listing is gone
+    for l in ebay:
+        c = cache.get("i:" + l["id"][5:])
+        if c and not l.get("city"):
+            l["city"] = c[0]
+            if c[1] and not l.get("state"):
+                l["state"] = c[1]
+    todo = [l for l in ebay if not l.get("city") and ("i:" + l["id"][5:]) not in cache]
+    todo.sort(key=lambda l: (l.get("endAt") or "9999"))
+    todo = todo[:TOWNS_PER_RUN]
+    done = 0
+    if todo:
+        headers = {"Authorization": "Bearer " + ebay_token(client_id, secret), "X-EBAY-C-MARKETPLACE-ID": "EBAY_MOTORS_US", "Accept": "application/json"}
+        if campaign:
+            headers["X-EBAY-C-ENDUSERCTX"] = "affiliateCampaignId=" + campaign
+        for l in todo:
+            iid = l["id"][5:]
+            try:
+                d = http_json("https://api.ebay.com/buy/browse/v1/item/" + urllib.parse.quote(iid, safe=""), headers, timeout=30)
+            except urllib.error.HTTPError as e:
+                if e.code in (404, 410):
+                    cache["i:" + iid] = ["", ""]  # gone or hidden, do not ask again
+                elif e.code == 429:
+                    log("Town lookup: eBay asked us to slow down, stopping for this run.")
+                    break
+                continue
+            except Exception:
+                continue
+            loc = (d or {}).get("itemLocation") or {}
+            city = (loc.get("city") or "").strip()
+            st = norm_state(loc.get("stateOrProvince")) or ""
+            if done < 2:
+                log("Town lookup sample: %r" % loc)
+            cache["i:" + iid] = [nice_title(city) if city else "", st]
+            if city:
+                l["city"] = nice_title(city)
+            if st and not l.get("state"):
+                l["state"] = st
+            done += 1
+            time.sleep(0.1)
+    have = sum(1 for l in ebay if l.get("city"))
+    log("Town lookup: %d new, %d of %d eBay listings now have a town." % (done, have, len(ebay)))
+    try:
+        with open(GEO_FILE, "w", encoding="utf-8") as f:
+            json.dump(cache, f, separators=(",", ":"), sort_keys=True)
+    except OSError:
+        pass
+
+
 def main():
     prev = load_previous()
     prev_items = prev.get("listings") if isinstance(prev.get("listings"), list) else []
@@ -896,6 +959,11 @@ def main():
                 geocode(listings)
         except Exception as e:
             log("State top-up skipped: %s" % e)
+    if cid and sec and sources.get("ebay", {}).get("ok") and TOWNS_PER_RUN > 0:
+        try:
+            enrich_towns(listings, cid, sec, campaign)
+        except Exception as e:
+            log("Town lookup skipped: %s" % e)
     doc = {
         "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "affiliate": bool(campaign and "ebay" in sources and sources["ebay"].get("ok")),
