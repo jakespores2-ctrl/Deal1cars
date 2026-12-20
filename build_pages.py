@@ -127,7 +127,8 @@ HEAD_LINKS = ('<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="ico
 BAR = ('<div class="sitebar"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="50" height="50">Deal1Cars</a>'
        '<nav aria-label="Main"><a class="primary" href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><span class="sep" aria-hidden="true"></span>'
        '<a href="/auto-loan-calculator.html">Loan Calculator</a>'
-       '<a href="/scientific-calculator.html">Calculator</a></nav></div>')
+       '<a href="/scientific-calculator.html">Calculator</a></nav>'
+       '<div class="postwrap"><a class="postbtn" href="/seller.html?new"><span aria-hidden="true">+</span> Post a listing</a><a class="loginlnk" href="/seller.html">Log in</a></div></div>')
 
 SRC = {"gsa": "GSA Auctions", "ebay": "eBay Motors", "dealer": "For sale"}
 
@@ -432,6 +433,12 @@ PARTS_SECTIONS = [
 PARTS_TOTAL = int(os.environ.get("PARTS_TOTAL", "1700"))  # most listings shown on the Tools & Parts page
 PARTS_ICON = {"tools": "\U0001F527", "auto-parts": "\U0001F699", "boat-parts": "\u26F5", "gov": "\U0001F3DB\uFE0F"}
 PHONE_CSS = """
+.postwrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-left:auto}
+.postbtn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#ffcf5a,#ff9a3c);color:#201303;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 0 0 3px rgba(255,170,60,.22),0 6px 16px rgba(255,150,40,.28);white-space:nowrap}
+.postbtn span{font-size:30px;font-weight:800;line-height:.8;margin:-2px 2px 0 -2px;color:#201303}
+.loginlnk{font-size:12.5px;color:var(--muted);text-decoration:none;padding:0 6px}.loginlnk:hover{color:var(--fg);text-decoration:underline}
+@media(max-width:640px){.postbtn{padding:8px 14px;font-size:14px}}
+
 :root,:root[data-theme="light"],:root[data-theme="dark"]{color-scheme:dark;--bg:#0f151b;--surface:#18212a;--fg:#eef3f6;--muted:#93a4b3;--line:rgba(255,255,255,.08);--accent:#43d3be;--accent-fg:#06211d;--soft:#1d2a33;--hi:#ffb35c;--gsa:#8db8f0;--gsa-bg:#162a45;--ebay:#eba4d2;--ebay-bg:#3a1830;--shadow:none;--shadow-up:0 10px 30px rgba(0,0,0,.35)}
 html,body{background:var(--bg);color:var(--fg)}
 .sitebar{border-radius:18px}.sitebar .brand img{border-radius:12px}

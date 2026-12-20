@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seller Page | Deal1Cars</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#0f151b;--surface:#18212a;--fg:#eef3f6;--muted:#93a4b3;--line:rgba(255,255,255,.1);--accent:#43d3be;--accent-fg:#06211d;--warn:#ffb35c;--bad:#ff7b7b;--good:#6fe3a0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.top a.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:800;font-size:22px}
+.top a.brand img{width:38px;height:38px;border-radius:11px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}h2{font-size:19px;margin:0 0 10px}
+p{margin:0 0 12px}.muted{color:var(--muted);font-size:14px}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=password],select,textarea{width:100%;background:#0f151b;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px}
+textarea{min-height:120px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 20px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;background:var(--accent);color:var(--accent-fg);text-decoration:none}
+.btn.gold{background:linear-gradient(135deg,#ffcf5a,#ff9a3c);color:#201303}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.small{padding:8px 14px;font-size:14px;border-radius:10px}
+.btn.danger{background:#3a1a1a;color:var(--bad);border:1px solid #5a2a2a}
+.btn:disabled{opacity:.55;cursor:default}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:400}
+.chk input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:#43d3be}
+.msg{border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px}
+.msg.err{background:#3a1a1a;color:#ffc1c1;border:1px solid #5a2a2a}.msg.ok{background:#12301f;color:#b8f2cf;border:1px solid #1f5a39}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;font-weight:700;letter-spacing:.06em;background:#0f151b;border:2px dashed var(--accent);border-radius:14px;padding:16px;text-align:center;margin:12px 0;word-break:break-all;user-select:all}
+.lst{display:flex;gap:14px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.lst:first-of-type{border-top:0}
+.lst img{width:84px;height:64px;object-fit:cover;border-radius:10px;background:#0f151b;flex:none}
+.lst .t{font-weight:700}.lst .m{font-size:13px;color:var(--muted)}
+.lst .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:520px){.lst{flex-wrap:wrap}.lst .acts{margin-left:0;width:100%;justify-content:flex-start}}
+.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:2px 9px;margin-right:6px}
+.pill.pend{background:#3a2c10;color:var(--warn)}.pill.live{background:#12301f;color:var(--good)}
+.prev{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.prev div{position:relative}.prev img{width:96px;height:72px;object-fit:cover;border-radius:10px}
+.prev button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#000;color:#fff;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="/"><img src="/favicon.svg" alt="">Deal1Cars</a><button class="btn ghost small" id="logout" hidden>Log out</button></div>
+
+  <!-- Log in / create -->
+  <section id="vAuth" hidden>
+    <div class="card">
+      <h1>Seller log in</h1>
+      <p class="muted">Enter your private seller code. It works like a username and password in one, so keep it secret.</p>
+      <label for="code">Seller code</label>
+      <input id="code" type="password" autocomplete="current-password" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="30">
+      <label class="chk"><input type="checkbox" id="remember"> Keep me logged in on this device</label>
+      <div id="loginMsg"></div>
+      <button class="btn" id="loginBtn">Log in</button>
+    </div>
+    <div class="card">
+      <h2>New seller? Get your code</h2>
+      <p class="muted">Posting is free for now. We will make you a private code. There is nothing else to sign up for.</p>
+      <label class="chk"><input type="checkbox" id="nsTerms"> <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and the seller rules below.</span></label>
+      <label class="chk"><input type="checkbox" id="nsAdult"> <span>I am 18 years old or older.</span></label>
+      <div id="newMsg"></div>
+      <button class="btn gold" id="newBtn">Create my seller code</button>
+    </div>
+  </section>
+
+  <!-- Show the new code once -->
+  <section id="vCode" hidden>
+    <div class="card">
+      <h1>Your seller code</h1>
+      <p><b>Save this now.</b> It is shown only once, and we cannot look it up or reset it for you. Anyone who has it can manage your listings.</p>
+      <div class="code" id="newCode"></div>
+      <button class="btn ghost small" id="copyCode">Copy code</button>
+      <label class="chk" style="margin-top:18px"><input type="checkbox" id="savedIt"> <span>I saved my code somewhere safe.</span></label>
+      <button class="btn" id="codeNext" disabled>Continue</button>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="vDash" hidden>
+    <div class="card">
+      <h1>Your listings</h1>
+      <p class="muted">New listings are reviewed within 1 to 2 days. Live listings are removed after 14 days. Click "Mark as sold" and it is deleted right away.</p>
+      <div id="dashMsg"></div>
+      <div id="mine"></div>
+      <button class="btn gold" id="showForm" style="margin-top:10px">+ Post a listing</button>
+    </div>
+
+    <form class="card" id="vForm" hidden autocomplete="off">
+      <h2>Post a listing</h2>
+      <label for="fCat">Type</label>
+      <select id="fCat" required>
+        <option value="">Choose a type</option><option value="vehicle">Car or truck</option><option value="boat">Boat</option>
+        <option value="outboard">Outboard motor</option><option value="trailer">Trailer</option><option value="motorcycle">Motorcycle or ATV</option>
+        <option value="rv">RV or motorhome</option><option value="aircraft">Aircraft</option><option value="equipment">Heavy equipment</option><option value="other">Other</option>
+      </select>
+      <label for="fTitle">Title</label>
+      <input id="fTitle" type="text" maxlength="100" placeholder="2015 Ford F-150 XLT, 85,000 miles" required>
+      <div class="row2">
+        <div><label for="fPrice">Price (USD)</label><input id="fPrice" type="number" min="0" max="99999999" step="1" inputmode="numeric" placeholder="12500" required></div>
+        <div><label for="fState">State</label><select id="fState" required><option value="">Choose a state</option></select></div>
+      </div>
+      <label for="fCity">Town or city where it is</label>
+      <input id="fCity" type="text" maxlength="60" placeholder="Austin" required>
+      <label for="fDesc">Description</label>
+      <textarea id="fDesc" maxlength="2000" placeholder="Condition, features, reason for selling, anything a buyer should know." required></textarea>
+      <label for="fPhotos">Photos (up to 4)</label>
+      <input id="fPhotos" type="file" accept="image/*" multiple>
+      <div class="prev" id="prev"></div>
+      <div class="row2">
+        <div><label for="fPhone">Phone</label><input id="fPhone" type="tel" maxlength="30" placeholder="(555) 555-5555"></div>
+        <div><label for="fEmail">Email</label><input id="fEmail" type="email" maxlength="120" placeholder="you@example.com"></div>
+      </div>
+      <p class="muted">Give a phone or an email, or both. Buyers will see it on your listing.</p>
+      <label class="chk"><input type="checkbox" id="fTerms"> <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a>. I own what I am selling, the details and photos are accurate, and Deal1Cars is not part of the sale.</span></label>
+      <label class="chk"><input type="checkbox" id="fAdult"> <span>I am 18 years old or older.</span></label>
+      <div id="formMsg"></div>
+      <button class="btn gold" id="submitBtn" type="submit">Publish listing</button>
+      <button class="btn ghost" id="cancelForm" type="button">Cancel</button>
+    </form>
+  </section>
+
+  <div class="card muted" id="rules" hidden></div>
+</div>
+
+<script src="/sb-config.js"></script>
+<script>
+(function(){
+  var C = window.D1C_SB, $ = function(id){return document.getElementById(id);};
+  var MAXPHOTOS = 4, files = [], code = "", busy = false;
+  var STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+  STATES.forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;$("fState").appendChild(o);});
+
+  function store(v, keep){ try{ (keep?localStorage:sessionStorage).setItem("d1cSeller", v); }catch(e){} }
+  function recall(){ try{ return sessionStorage.getItem("d1cSeller") || localStorage.getItem("d1cSeller") || ""; }catch(e){ return ""; } }
+  function forget(){ try{ sessionStorage.removeItem("d1cSeller"); localStorage.removeItem("d1cSeller"); }catch(e){} }
+  function show(id){ ["vAuth","vCode","vDash"].forEach(function(v){ $(v).hidden = v!==id; }); $("logout").hidden = id!=="vDash"; window.scrollTo(0,0); }
+  function say(id, text, kind){ var e=$(id); e.textContent=""; if(!text) return; var d=document.createElement("div"); d.className="msg "+(kind||"err"); d.textContent=text; e.appendChild(d); }
+
+  function rpc(fn, args){
+    return fetch(C.url + "/rest/v1/rpc/" + fn, { method:"POST", headers:{ "apikey":C.key, "Content-Type":"application/json" }, body: JSON.stringify(args||{}) })
+      .then(function(r){ return r.json().catch(function(){return null;}).then(function(j){
+        if(!r.ok){ var m=(j&&(j.message||j.hint))||"Something went wrong. Please try again."; throw new Error(m); }
+        return j; }); });
+  }
+
+  // --- log in / new code ---
+  function normalize(c){ return String(c||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase(); }
+  function pretty(c){ c=normalize(c); return c.replace(/(.{4})(?=.)/g,"$1-"); }
+  function doLogin(c, keep){
+    return rpc("seller_login",{p_code:c}).then(function(ok){
+      if(ok!==true) throw new Error("That seller code was not found. Check it and try again.");
+      code=c; store(c, keep); show("vDash"); loadMine();
+    });
+  }
+  $("loginBtn").onclick=function(){
+    var c=pretty($("code").value); if(normalize(c).length!==16){ say("loginMsg","Your code has 16 letters and numbers, like XXXX-XXXX-XXXX-XXXX."); return; }
+    $("loginBtn").disabled=true; say("loginMsg","");
+    doLogin(c,$("remember").checked).catch(function(e){ say("loginMsg",e.message); }).then(function(){ $("loginBtn").disabled=false; });
+  };
+  $("code").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); $("loginBtn").click(); } });
+  $("newBtn").onclick=function(){
+    if(!$("nsTerms").checked||!$("nsAdult").checked){ say("newMsg","Please agree to the terms and confirm you are 18 or older."); return; }
+    $("newBtn").disabled=true; say("newMsg","");
+    rpc("create_seller",{p_terms:true,p_adult:true}).then(function(c){
+      code=c; $("newCode").textContent=c; show("vCode");
+    }).catch(function(e){ say("newMsg",e.message); }).then(function(){ $("newBtn").disabled=false; });
+  };
+  $("copyCode").onclick=function(){ try{ navigator.clipboard.writeText($("newCode").textContent).then(function(){ $("copyCode").textContent="Copied"; },function(){}); }catch(e){} };
+  $("savedIt").onchange=function(){ $("codeNext").disabled=!$("savedIt").checked; };
+  $("codeNext").onclick=function(){ store(code,false); show("vDash"); loadMine(); };
+  $("logout").onclick=function(){ forget(); code=""; $("code").value=""; show("vAuth"); };
+
+  // --- my listings ---
+  function money(n){ return n==null?"":"$"+Math.round(n).toLocaleString("en-US"); }
+  function loadMine(){
+    var box=$("mine"); box.textContent="Loading\u2026";
+    rpc("my_listings",{p_code:code}).then(function(rows){
+      box.textContent="";
+      if(!rows.length){ var p=document.createElement("p"); p.className="muted"; p.textContent="You have no listings yet."; box.appendChild(p); return; }
+      rows.forEach(function(r){
+        var d=document.createElement("div"); d.className="lst";
+        var im=document.createElement("img"); im.alt=""; if(r.photos&&r.photos[0]) im.src=r.photos[0]; d.appendChild(im);
+        var t=document.createElement("div"); var a=document.createElement("div"); a.className="t"; a.textContent=r.title; t.appendChild(a);
+        var m=document.createElement("div"); m.className="m";
+        var pill=document.createElement("span"); pill.className="pill "+(r.approved?"live":"pend"); pill.textContent=r.approved?"Live":"Waiting for approval"; m.appendChild(pill);
+        var extra=[money(r.price), r.city+", "+r.state]; 
+        if(r.approved&&r.expires_at){ var days=Math.max(0,Math.ceil((new Date(r.expires_at)-Date.now())/864e5)); extra.push(days+" day"+(days===1?"":"s")+" left"); }
+        m.appendChild(document.createTextNode(extra.filter(Boolean).join(" \u00b7 "))); t.appendChild(m); d.appendChild(t);
+        var acts=document.createElement("div"); acts.className="acts";
+        acts.appendChild(delBtn(r,"Mark as sold","Really? Mark sold")); acts.appendChild(delBtn(r,"Delete","Really delete?"));
+        d.appendChild(acts); box.appendChild(d);
+      });
+    }).catch(function(e){ box.textContent=""; say("dashMsg",e.message); });
+  }
+  function delBtn(r,label,sure){
+    var b=document.createElement("button"); b.type="button"; b.className="btn small danger"; b.textContent=label; var armed=false;
+    b.onclick=function(){
+      if(!armed){ armed=true; b.textContent=sure; setTimeout(function(){ armed=false; b.textContent=label; },4000); return; }
+      b.disabled=true;
+      rpc("delete_listing",{p_code:code,p_id:r.id}).then(function(){ loadMine(); }).catch(function(e){ say("dashMsg",e.message); b.disabled=false; });
+    };
+    return b;
+  }
+  $("showForm").onclick=function(){ $("vForm").hidden=false; $("showForm").hidden=true; $("vForm").scrollIntoView({behavior:"smooth"}); };
+  $("cancelForm").onclick=function(){ $("vForm").hidden=true; $("showForm").hidden=false; };
+
+  // --- photos: shrink in the browser, then upload ---
+  function drawPrev(){
+    var p=$("prev"); p.textContent="";
+    files.forEach(function(f,i){
+      var w=document.createElement("div"), im=document.createElement("img"); im.alt=""; im.src=f.url; w.appendChild(im);
+      var x=document.createElement("button"); x.type="button"; x.textContent="\u00d7"; x.setAttribute("aria-label","Remove photo"); x.onclick=function(){ URL.revokeObjectURL(f.url); files.splice(i,1); drawPrev(); }; w.appendChild(x); p.appendChild(w);
+    });
+  }
+  $("fPhotos").onchange=function(){
+    var list=Array.prototype.slice.call(this.files||[]);
+    list.forEach(function(f){ if(files.length<MAXPHOTOS && /^image\//.test(f.type)) files.push({file:f,url:URL.createObjectURL(f)}); });
+    if(list.length && files.length>=MAXPHOTOS) say("formMsg","Up to "+MAXPHOTOS+" photos. Extra photos were skipped.","ok");
+    this.value=""; drawPrev();
+  };
+  function shrink(file){
+    return new Promise(function(res,rej){
+      var im=new Image(), u=URL.createObjectURL(file);
+      im.onload=function(){
+        var s=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s);
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u);
+        c.toBlob(function(b){ b?res(b):rej(new Error("Could not read a photo.")); },"image/jpeg",0.82);
+      };
+      im.onerror=function(){ rej(new Error("One of the photos could not be read. Try a JPG or PNG.")); }; im.src=u;
+    });
+  }
+  function uid(){ var a=new Uint8Array(12); (window.crypto||{}).getRandomValues?crypto.getRandomValues(a):a.forEach(function(_,i){a[i]=Math.random()*256;}); return Array.prototype.map.call(a,function(x){return ("0"+x.toString(16)).slice(-2);}).join(""); }
+  function upload(blob){
+    var name=uid()+".jpg";
+    return fetch(C.url+"/storage/v1/object/listing-photos/"+name,{method:"POST",headers:{"apikey":C.key,"Content-Type":"image/jpeg","x-upsert":"false"},body:blob})
+      .then(function(r){ if(!r.ok) throw new Error("A photo could not be uploaded. Please try again."); return C.url+"/storage/v1/object/public/listing-photos/"+name; });
+  }
+
+  $("vForm").onsubmit=function(ev){
+    ev.preventDefault(); if(busy) return;
+    var phone=$("fPhone").value.trim(), email=$("fEmail").value.trim();
+    if(!phone&&!email){ say("formMsg","Please give a phone number or an email so buyers can reach you."); return; }
+    if(!$("fTerms").checked||!$("fAdult").checked){ say("formMsg","Please agree to the terms and confirm you are 18 or older."); return; }
+    if($("fTitle").value.trim().length<5||$("fDesc").value.trim().length<10){ say("formMsg","Please add a longer title and description."); return; }
+    busy=true; $("submitBtn").disabled=true; say("formMsg","Uploading\u2026","ok");
+    Promise.all(files.map(function(f){ return shrink(f.file).then(upload); })).then(function(urls){
+      return rpc("create_listing",{ p_code:code, p_category:$("fCat").value, p_title:$("fTitle").value, p_price:Number($("fPrice").value),
+        p_description:$("fDesc").value, p_city:$("fCity").value, p_state:$("fState").value, p_phone:phone||null, p_email:email||null, p_photos:urls });
+    }).then(function(){
+      $("vForm").reset(); files.forEach(function(f){URL.revokeObjectURL(f.url);}); files=[]; drawPrev();
+      $("vForm").hidden=true; $("showForm").hidden=false;
+      say("dashMsg","Thanks! Your listing was submitted. Approval takes 1\u20132 days, and it will show here as live once it is approved.","ok"); loadMine(); window.scrollTo(0,0);
+    }).catch(function(e){ say("formMsg",e.message); }).then(function(){ busy=false; $("submitBtn").disabled=false; });
+  };
+
+  // start
+  var saved=recall();
+  if(saved){ doLogin(saved,!!(function(){try{return localStorage.getItem("d1cSeller");}catch(e){return "";}})()).catch(function(){ forget(); show("vAuth"); }); } else show("vAuth");
+  if(/[?&]new\b/.test(location.search)) { $("nsTerms").scrollIntoView(); }
+})();
+</script>
+</body>
+</html>

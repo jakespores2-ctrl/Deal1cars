@@ -268,6 +268,15 @@ html, body { background: var(--bg); color: var(--fg); }
 .oad .ob{margin-top:8px;background:#e8452c;color:#fff;font-weight:700;font-size:14px;padding:9px 18px;border-radius:8px}
 .oad:hover .ob{background:#c93820}
 @media(max-width:640px){.oad{min-height:150px;padding:16px 14px;background:linear-gradient(0deg,rgba(10,12,16,.92) 0%,rgba(10,12,16,.55) 55%,rgba(10,12,16,0) 100%),url(/oedro-truck.jpg) center/cover #14181d}.oad .otxt{max-width:100%}.oad .oh{font-size:21px}.oad .os{display:none}.oad .ob{margin-top:6px;padding:8px 14px;font-size:13px}}
+.postwrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-left:auto}
+.postbtn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#ffcf5a,#ff9a3c);color:#201303;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 0 0 3px rgba(255,170,60,.22),0 6px 16px rgba(255,150,40,.28);white-space:nowrap}
+.postbtn span{font-size:30px;font-weight:800;line-height:.8;margin:-2px 2px 0 -2px;color:#201303}
+.loginlnk{font-size:12.5px;color:var(--muted);text-decoration:none;padding:0 6px}.loginlnk:hover{color:var(--fg);text-decoration:underline}
+.badge.seller{color:#201303;background:#ffcf5a;left:auto;right:10px;top:auto;bottom:10px}
+.dthumbs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.dthumbs button{border:2px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;overflow:hidden;width:72px;height:54px}
+.dthumbs button.on{border-color:var(--accent)}.dthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.dcontact a{color:var(--accent)}
+@media(max-width:640px){.postbtn{padding:8px 14px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -281,6 +290,7 @@ html, body { background: var(--bg); color: var(--fg); }
       <a href="auto-loan-calculator.html">Loan Calculator</a>
       <a href="scientific-calculator.html">Calculator</a>
     </nav>
+    <div class="postwrap"><a class="postbtn" href="seller.html?new"><span aria-hidden="true">+</span> Post a listing</a><a class="loginlnk" href="seller.html">Log in</a></div>
   </div>
 
   <section class="hero">
@@ -360,14 +370,15 @@ html, body { background: var(--bg); color: var(--fg); }
     </div>
   </div>
 </dialog>
+<script src="/sb-config.js"></script>
 <script>
 (function () {
   var PAGE = 24, shown = PAGE, all = [], me = null, geoSeq = 0;
   var $ = function (id) { return document.getElementById(id); };
   var out = $("out"), countEl = $("count");
-  var SRC = { gsa: "GSA Auctions", ebay: "eBay Motors", dealer: "For sale" };
+  var SRC = { gsa: "GSA Auctions", ebay: "eBay Motors", dealer: "For sale", seller: "Posted by seller" };
   var CATS = [["", "All"], ["boat", "Boats"], ["outboard", "Outboard motors"], ["vehicle", "Cars & trucks"], ["trailer", "Trailers"], ["motorcycle", "Motorcycles & ATVs"], ["rv", "RVs"], ["aircraft", "Aircraft"], ["equipment", "Equipment & mowers"]];
-  var CATNAME = {}; CATS.forEach(function (c) { CATNAME[c[0]] = c[1]; });
+  var CATNAME = {}; CATS.forEach(function (c) { CATNAME[c[0]] = c[1]; }); CATNAME.other = "Other";
   var cat = "";
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -473,7 +484,7 @@ html, body { background: var(--bg); color: var(--fg); }
   var detail = document.getElementById("detail"), detailOpen = false;
   function row(dl, k, v) { if (v == null || v === "") return; dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", null, String(v))); }
   function openDetail(l) {
-    var fixedSale = l.source === "dealer" || !!l.fixed, u = safeUrl(l.url), img = safeUrl(l.image);
+    var fixedSale = l.source === "dealer" || l.source === "seller" || !!l.fixed, u = safeUrl(l.url), img = safeUrl(l.image);
     var ph = $("dphoto"); ph.textContent = "";
     if (img) {
       var bg = el("div", "dbg"); bg.setAttribute("aria-hidden", "true"); bg.style.backgroundImage = 'url("' + img.replace(/["\\\s]/g, encodeURIComponent) + '")';
@@ -482,14 +493,23 @@ html, body { background: var(--bg); color: var(--fg); }
       ph.appendChild(bg); ph.appendChild(im);
     } else ph.textContent = "No photo available";
     var bd = $("dbadge"); bd.textContent = "";
-    bd.appendChild(el("span", "badge " + (fixedSale ? "dealer" : l.source === "ebay" ? "ebay" : "gsa"), l.fixed ? "eBay \u00b7 For sale" : (SRC[l.source] || l.source)));
-    bd.lastChild.style.position = "static";
+    bd.appendChild(el("span", "badge " + (l.source === "seller" ? "seller" : fixedSale ? "dealer" : l.source === "ebay" ? "ebay" : "gsa"), l.fixed ? "eBay \u00b7 For sale" : (SRC[l.source] || l.source)));
+    bd.lastChild.style.position = "static"; bd.lastChild.style.right = "auto"; bd.lastChild.style.bottom = "auto";
     var info = $("dinfo"); info.textContent = "";
     var h = el("h2", null, l.title); h.id = "dtitle"; info.appendChild(h);
     var p = el("div", "price");
     if (l.price != null) { p.appendChild(document.createTextNode(money(l.price) + " ")); p.appendChild(el("small", null, fixedSale ? (l.fixed ? "Buy It Now" : "asking price") : l.bids ? "current bid \u00b7 " + l.bids + " bid" + (l.bids === 1 ? "" : "s") : "current bid")); }
     else p.appendChild(el("small", null, fixedSale ? "See listing for price" : "No bids yet"));
     info.appendChild(p);
+    if (l.source === "seller" && l.photos && l.photos.length > 1) {
+      var th2 = el("div", "dthumbs");
+      l.photos.forEach(function (pu, i) {
+        var bt = el("button", i === 0 ? "on" : ""); bt.type = "button"; var ti = document.createElement("img"); ti.src = pu; ti.alt = "Photo " + (i + 1); bt.appendChild(ti);
+        bt.onclick = function () { var mi = ph.querySelector("img"); if (mi) mi.src = pu; var bgd = ph.querySelector(".dbg"); if (bgd) bgd.style.backgroundImage = 'url("' + pu + '")'; Array.prototype.forEach.call(th2.children, function (x) { x.className = ""; }); bt.className = "on"; };
+        th2.appendChild(bt);
+      });
+      info.appendChild(th2);
+    }
     var dl = el("dl", "dl");
     row(dl, "Type", CATNAME[catOf(l)] || "Vehicle");
     row(dl, "Year", l.year);
@@ -499,14 +519,18 @@ html, body { background: var(--bg); color: var(--fg); }
     row(dl, fixedSale ? "Sale type" : "Auction ends", fixedSale ? (l.fixed ? "Buy It Now, no end date" : "For sale") : endInfo(l).t);
     if (!fixedSale && l.bids != null) row(dl, "Bids", l.bids || 0);
     row(dl, "Seller", l.seller);
-    row(dl, "Source", SRC[l.source] || l.source);
+    if (l.source !== "seller") row(dl, "Source", SRC[l.source] || l.source);
+    if (l.source === "seller") {
+      if (l.phone) { dl.appendChild(el("dt", null, "Phone")); var dd1 = el("dd", "dcontact"); var a1 = el("a", null, l.phone); a1.href = "tel:" + l.phone.replace(/[^0-9+]/g, ""); dd1.appendChild(a1); dl.appendChild(dd1); }
+      if (l.email) { dl.appendChild(el("dt", null, "Email")); var dd2 = el("dd", "dcontact"); var a2 = el("a", null, l.email); a2.href = "mailto:" + l.email; dd2.appendChild(a2); dl.appendChild(dd2); }
+    }
     info.appendChild(dl);
     if (l.desc) info.appendChild(el("p", "ddesc", l.desc));
     if (u) {
       var a = el("a", "dgo", (l.source === "dealer" ? "View dealer listing" : "View on " + (SRC[l.source] || "source site")) + " \u2197");
       a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer" + (l.source === "ebay" ? " sponsored" : ""); info.appendChild(a);
     }
-    info.appendChild(el("p", "dnote", "Details come from the original listing and can be out of date. Check the listing before you bid or buy. Some links are affiliate links."));
+    info.appendChild(el("p", "dnote", l.source === "seller" ? "Posted by a private seller. Deal1Cars only displays listings and is not part of the sale. We do not check these listings, so verify the item, the title and the seller yourself, meet in a public place, and never send money in advance." : "Details come from the original listing and can be out of date. Check the listing before you bid or buy. Some links are affiliate links."));
     detail.scrollTop = 0;
     if (!detail.open) { detail.showModal(); history.pushState({ dlg: 1 }, ""); detailOpen = true; }
   }
@@ -523,8 +547,9 @@ html, body { background: var(--bg); color: var(--fg); }
         im.onerror = function () { if (im.src !== img && !im._fb) { im._fb = 1; im.src = img; return; } im.remove(); th.insertBefore(document.createTextNode("No photo"), th.firstChild); };
         th.appendChild(im);
       } else th.appendChild(document.createTextNode("No photo"));
-      var fixedSale = l.source === "dealer" || !!l.fixed;
+      var fixedSale = l.source === "dealer" || l.source === "seller" || !!l.fixed;
       th.appendChild(el("span", "cat", CATNAME[catOf(l)] || "Vehicle"));
+      if (l.source === "seller") th.appendChild(el("span", "badge seller", "Posted by seller"));
       c.appendChild(th);
       var b = el("div", "body");
       b.appendChild(el("h2", null, l.title));
@@ -541,8 +566,8 @@ html, body { background: var(--bg); color: var(--fg); }
       if (fixedSale) b.appendChild(el("div", "meta", (l.miles ? l.miles.toLocaleString("en-US") + " miles \u00b7 " : "") + (l.fixed ? "Buy It Now, no end date" : "For sale")));
       else { var e = endInfo(l); b.appendChild(el("div", "meta" + (e.soon ? " soon" : ""), e.t)); }
       if (l.seller) b.appendChild(el("div", "meta", l.seller));
-      var a = el("a", "view"), u = safeUrl(l.url);
-      a.appendChild(el("span", null, (l.source === "dealer" ? "View dealer listing" : "View on " + (SRC[l.source] || "source site")) + " \u2197"));
+      var a = el(l.source === "seller" ? "span" : "a", "view"), u = safeUrl(l.url);
+      a.appendChild(el("span", null, l.source === "seller" ? "View details" : (l.source === "dealer" ? "View dealer listing" : "View on " + (SRC[l.source] || "source site")) + " \u2197"));
       if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer" + (l.source === "ebay" ? " sponsored" : ""); }
       b.appendChild(a); c.appendChild(b);
       c.tabIndex = 0; c.setAttribute("aria-label", "Open details: " + l.title);
@@ -718,13 +743,32 @@ html, body { background: var(--bg); color: var(--fg); }
     cat = ""; me = null; geoSeq++; shown = PAGE; $("optnear").hidden = true; setNote("");
     try { history.replaceState(null, "", location.pathname); } catch (e) {}
     btn.disabled = true; btn.textContent = "Refreshing\u2026";
-    fetch("listings.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init)
+    fetch("listings.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(withSeller).then(init)
       .catch(function () { drawChips(); render(); })
       .then(function () { btn.disabled = false; btn.textContent = "Reset search & refresh listings"; });
   }
 
+  // Listings posted by sellers come live from the seller database, so approvals and "sold" removals show up right away.
+  function loadSeller() {
+    var C = window.D1C_SB; if (!C || !C.url) return Promise.resolve([]);
+    var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+    return fetch(C.url + "/rest/v1/listings?select=id,category,title,price,description,city,state,phone,email,photos,approved_at&order=approved_at.desc&limit=200",
+      { headers: { apikey: C.key }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(t); return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        return (Array.isArray(rows) ? rows : []).map(function (r) {
+          var ph = Array.isArray(r.photos) ? r.photos.filter(function (u) { return /^https:\/\//.test(u); }) : [];
+          return { id: "s-" + r.id, source: "seller", category: r.category, title: r.title, price: r.price != null ? Number(r.price) : null, city: r.city, state: r.state,
+                   desc: r.description, image: ph[0] || "", photos: ph, phone: r.phone, email: r.email, bids: 0 };
+        });
+      }).catch(function () { clearTimeout(t); return []; });
+  }
+  function withSeller(data) {
+    return loadSeller().then(function (rows) { return rows.length ? Object.assign({}, data, { listings: ((data && data.listings) || []).concat(rows) }) : data; });
+  }
+
   setInterval(function () { if (all.length) { drawChips(); render(); } }, 60000);
-  fetch("listings.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(function () {
+  fetch("listings.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(withSeller).then(init).catch(function () {
     countEl.textContent = "Listings could not be loaded"; out.textContent = "";
     var e = el("div", "empty"); e.appendChild(el("h2", null, "Couldn't load listings")); e.appendChild(el("p", null, "Please refresh the page in a moment.")); out.appendChild(e);
   });
