@@ -258,8 +258,8 @@ html, body { background: var(--bg); color: var(--fg); }
 }
 
 .kwq { grid-column: 1 / -1; }
-.toolsm { display: none; } .toolone { display: none; }
-@media (max-width: 640px) { .toolone { display: block; } .toolone .card { margin: 12px 0 4px; } .toolsm { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 4px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, #f6c15b, #f2994a 65%, #e8793a); color: #1d1405; font-size: 18px; text-decoration: none; box-shadow: 0 4px 0 #b9651f; } .toolsm:active { transform: translateY(2px); box-shadow: 0 2px 0 #b9651f; } .toolsm b { position: relative; font-weight: 800; letter-spacing: .01em; } .toolsm .tt { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.18)); } .toolsm .tl { transform: rotate(-18deg); } .toolsm .tm { transform: rotate(14deg); } .toolsm .tr { transform: rotate(18deg); } .toolsm .tx { transform: rotate(-10deg); } }
+.toolsm { display: none; }
+@media (max-width: 640px) { .toolsm { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 4px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, #f6c15b, #f2994a 65%, #e8793a); color: #1d1405; font-size: 18px; text-decoration: none; box-shadow: 0 4px 0 #b9651f; } .toolsm:active { transform: translateY(2px); box-shadow: 0 2px 0 #b9651f; } .toolsm b { position: relative; font-weight: 800; letter-spacing: .01em; } .toolsm .tt { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.18)); } .toolsm .tl { transform: rotate(-18deg); } .toolsm .tm { transform: rotate(14deg); } .toolsm .tr { transform: rotate(18deg); } .toolsm .tx { transform: rotate(-10deg); } }
 .oad{display:flex;align-items:flex-end;position:relative;margin:22px 0 8px;padding:20px 22px;min-height:200px;border-radius:16px;text-decoration:none;color:#fff;overflow:hidden;box-sizing:border-box;background:linear-gradient(90deg,rgba(10,12,16,.92) 0%,rgba(10,12,16,.72) 38%,rgba(10,12,16,0) 70%),url(/oedro-truck.jpg) right 35%/62% auto no-repeat #14181d}
 .oad .olab{position:absolute;top:8px;right:12px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.7)}
 .oad .otxt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:46%}
@@ -305,7 +305,6 @@ html, body { background: var(--bg); color: var(--fg); }
     <div class="fgrid" id="fgrid"></div>
   </section>
   <a class="toolsm" href="browse/tools-and-parts.html"><span class="tt tl" aria-hidden="true">&#128296;</span><span class="tt tm" aria-hidden="true">&#129691;</span><b>Tools &amp; Parts</b><span class="tt tr" aria-hidden="true">&#128295;</span><span class="tt tx" aria-hidden="true">&#9881;&#65039;</span></a>
-  <div class="toolone" id="toolone"></div>
 
   <section class="panel" id="find" aria-label="Search listings">
     <div hidden><select id="src"><option value="">All sources</option></select></div>
@@ -768,32 +767,6 @@ html, body { background: var(--bg); color: var(--fg); }
     return loadSeller().then(function (rows) { return rows.length ? Object.assign({}, data, { listings: ((data && data.listings) || []).concat(rows) }) : data; });
   }
 
-  // Phones only: one tool listing under the Tools & Parts button.
-  function drawToolOne() {
-    var box = $("toolone"); if (!box || !window.matchMedia || !window.matchMedia("(max-width: 640px)").matches) return;
-    fetch("browse/parts-data.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      var now = Date.now();
-      var pool = ((d && d.items) || []).filter(function (l) {
-        var e = endDate(l);
-        return l && l.kind === "tools" && l.title && l.price != null && safeUrl(l.url) && safeUrl(l.image) && (l.fixed || !e || e.getTime() > now);
-      });
-      if (!pool.length) return;
-      var l = pool[Math.floor(Math.random() * pool.length)], u = safeUrl(l.url), img = safeUrl(l.image);
-      var c = el("article", "card"), th = el("div", "thumb");
-      var im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.alt = l.title; im.referrerPolicy = "no-referrer"; im.src = hiRes(img, 640);
-      im.onerror = function () { if (im.src !== img && !im._fb) { im._fb = 1; im.src = img; return; } c.remove(); };
-      th.appendChild(im); th.appendChild(el("span", "cat", "Tools")); c.appendChild(th);
-      var b = el("div", "body"); b.appendChild(el("h2", null, l.title));
-      var p = el("div", "price"); p.appendChild(document.createTextNode(money(l.price) + " "));
-      p.appendChild(el("small", null, l.fixed ? "Buy It Now" : l.bids ? "current bid \u00b7 " + l.bids + " bid" + (l.bids === 1 ? "" : "s") : "current bid")); b.appendChild(p);
-      if (!l.fixed) { var e = endInfo(l); b.appendChild(el("div", "meta" + (e.soon ? " soon" : ""), e.t)); }
-      var a = el("a", "view"); a.appendChild(el("span", null, "View on " + (l.label || SRC[l.source] || "source site") + " \u2197"));
-      a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer" + (l.source === "ebay" ? " sponsored" : ""); b.appendChild(a); c.appendChild(b);
-      c.addEventListener("click", function (ev) { if (ev.target.closest("a")) return; window.open(u, "_blank", "noopener"); });
-      box.appendChild(c);
-    }).catch(function () {});
-  }
-  drawToolOne();
 
   setInterval(function () { if (all.length) { drawChips(); render(); } }, 60000);
   fetch("listings.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(withSeller).then(init).catch(function () {

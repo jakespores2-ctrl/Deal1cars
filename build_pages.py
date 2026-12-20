@@ -409,7 +409,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
            '<footer>Deal1Cars is an independent site and is not affiliated with GSA, GSA Auctions or eBay. Listing details, prices and end times come from those sites and can change, so confirm on the original listing before you bid. <a href="/privacy-policy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms of Use</a></footer>'
            '<div class="mobnav"><a href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
-        e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + extra_css + PHONE_CSS, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
+        e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + PFEAT_CSS + extra_css + PHONE_CSS, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
     if compact:  # type pages: listings first, no top ad, disclosure moves under the grid
         doc = re.sub(r'<!-- AD SPACE: top banner[^>]*-->\s*<div class="ad ad-top"[^>]*>Ad space</div>', "", doc)
         disc = '<p class="meta-line">Disclosure: some eBay links are affiliate links, so we may earn a commission if you buy, at no extra cost to you.</p>'
@@ -462,6 +462,7 @@ html,body{background:var(--bg);color:var(--fg)}
 }
 """
 
+PFEAT_CSS = """.pfeat{display:none}@media(max-width:640px){.pfeat{display:grid;margin:0 0 14px}}"""
 PARTS_CSS = """
 .phero{position:relative;overflow:hidden;margin:6px 0 4px;padding:22px 24px;border-radius:20px;color:#1d1405;background:linear-gradient(135deg,#f6c15b,#f2994a 60%,#e8793a);box-shadow:var(--shadow)}
 .phero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 2.2px,transparent 2.6px);background-size:22px 22px;opacity:.55;pointer-events:none}
@@ -587,7 +588,14 @@ def parts_page(now, updated):
            '<div><button type="button" id="preset">Reset</button></div></div>'
            '<div class="pchips" role="group" aria-label="Category">%s<button type="button" id="pu50" class="deal" aria-pressed="false">\U0001F4B5 Under $50</button></div><p class="pcount" id="pcount" aria-live="polite"></p>'
            '<div class="pnone" id="pnone"><b>Nothing matches those filters.</b><br>Try a different word or press Reset.</div>' % "".join(chips))
-    body = bar + "".join(sections) + "<script>" + PARTS_JS + "</script>"
+    feat = ""
+    pool = [l for l in chosen.get("tools", []) if l.get("image")][:40]
+    if pool:
+        pick = pool[now.hour * 7 % len(pool)]  # changes with the hourly build
+        fc = card(pick)
+        if fc:
+            feat = '<ul class="grid pfeat" aria-label="Featured tool">%s</ul>' % fc
+    body = feat + bar + "".join(sections) + "<script>" + PARTS_JS + "</script>"
     hero = ('<div class="phero"><span class="big" aria-hidden="true">\U0001F527</span><h1>Tools and Parts</h1>'
             '<p>Tools, car parts, boat parts and government surplus finds in one place, refreshed every hour.</p>'
             '</div>')
