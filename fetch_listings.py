@@ -229,6 +229,8 @@ def transform_ebay(resp, fixed=False, hint=None):
             continue
         bid = to_number((it.get("currentBidPrice") or {}).get("value")) or to_number((it.get("price") or {}).get("value"))
         loc = it.get("itemLocation") or {}
+        if (loc.get("country") or "US").strip().upper() != "US":
+            continue  # US listings only
         year = YEAR_RE.search(title)
         category = "vehicle"
         if hint == "boat":
@@ -586,6 +588,8 @@ def ebay_parts_records(resp, kind, fixed, label):
     out = []
     for it in (resp or {}).get("itemSummaries") or []:
         title = (it.get("title") or "").strip()
+        if ((it.get("itemLocation") or {}).get("country") or "US").strip().upper() != "US":
+            continue  # US listings only
         url = it.get("itemAffiliateWebUrl") or it.get("itemWebUrl") or ""
         image = ((it.get("image") or {}).get("imageUrl") or "")
         if not title or not url.lower().startswith("http") or not image:
