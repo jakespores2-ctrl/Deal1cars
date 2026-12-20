@@ -693,7 +693,7 @@ html, body { background: var(--bg); color: var(--fg); }
 
   var bound = false;
   function applyData(data) {
-    var JUNK = /\b(oil cans?|glass bottles?|brochures?|toys?|bottles?|tins?)\b/i, JUNK_T = /(?:^|[^\w])(?:a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?)(?![\w])/i;
+    var JUNK = /\b(oil cans?|glass bottles?|brochures?|toys?|bottles?|tins?)\b/i, JUNK_T = /(?:^|[^\w])(?:smart[- ]?carts?|a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?)(?![\w])/i;
     all = (data && Array.isArray(data.listings)) ? data.listings.filter(function (l) { return l && l.title && live(l) && !JUNK.test(l.title + " " + (l.desc || "")) && !JUNK_T.test(l.title); }) : [];
     all.forEach(function (l) { l._r = Math.random(); });
     if (data && data.updated) { var d = new Date(data.updated); if (!isNaN(d)) $("updated").textContent = "Updated " + d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + " " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }

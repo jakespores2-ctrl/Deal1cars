@@ -133,7 +133,7 @@ BAR = ('<div class="sitebar"><a class="brand" href="/"><img src="/favicon.svg" a
 SRC = {"gsa": "GSA Auctions", "ebay": "eBay Motors", "dealer": "For sale"}
 
 
-VEHICLE_JUNK_RE = re.compile(r"(?<!\w)(?:a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?)(?!\w)", re.I)
+VEHICLE_JUNK_RE = re.compile(r"(?<!\w)(?:smart[- ]?carts?|a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?)(?!\w)", re.I)
 
 
 def e(s):
@@ -536,7 +536,7 @@ def parts_page(now, updated):
             items = json.load(f).get("items") or []
     except (OSError, ValueError):
         return None
-    items = [l for l in items if l.get("title") and re.match(r"^https?://", l.get("url") or "", re.I) and is_future(l, now)
+    items = [l for l in items if l.get("title") and not re.search(r"smart[- ]?carts?", l["title"], re.I) and re.match(r"^https?://", l.get("url") or "", re.I) and is_future(l, now)
              and (l.get("image") or l.get("kind") == "gov")]
     by_kind = {}
     for kind, _n, _b in PARTS_SECTIONS:
