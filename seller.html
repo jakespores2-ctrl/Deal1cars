@@ -51,7 +51,7 @@ textarea{min-height:120px;resize:vertical}
 
   <!-- Log in / create -->
   <section id="vAuth" hidden>
-    <div class="card">
+    <div class="card" id="loginCard">
       <h1>Seller log in</h1>
       <p class="muted">Enter your private seller code. It works like a username and password in one, so keep it secret.</p>
       <label for="code">Seller code</label>
@@ -61,12 +61,13 @@ textarea{min-height:120px;resize:vertical}
       <button class="btn" id="loginBtn">Log in</button>
     </div>
     <div class="card">
-      <h2>New seller? Get your code</h2>
-      <p class="muted">Posting is free for now. We will make you a private code. There is nothing else to sign up for.</p>
-      <label class="chk"><input type="checkbox" id="nsTerms"> <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and the seller rules below.</span></label>
+      <h2 id="newHead">New Seller? Post a listing today!</h2>
+      <p class="muted">Posting is Free! We will give you a private code to sign in!</p>
+      <label class="chk"><input type="checkbox" id="nsTerms"> <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a>, including the seller rules.</span></label>
       <label class="chk"><input type="checkbox" id="nsAdult"> <span>I am 18 years old or older.</span></label>
       <div id="newMsg"></div>
       <button class="btn gold" id="newBtn">Create my seller code</button>
+      <p class="muted" id="haveCode" hidden style="margin:16px 0 0">Already have a code? <a href="seller.html" style="color:var(--accent)">Log in</a></p>
     </div>
   </section>
 
@@ -263,7 +264,7 @@ textarea{min-height:120px;resize:vertical}
   // start
   var saved=recall();
   if(saved){ doLogin(saved,!!(function(){try{return localStorage.getItem("d1cSeller");}catch(e){return "";}})()).catch(function(){ forget(); show("vAuth"); }); } else show("vAuth");
-  if(/[?&]new\b/.test(location.search)) { $("nsTerms").scrollIntoView(); }
+  if(/[?&]new\b/.test(location.search)) { $("loginCard").hidden = true; $("haveCode").hidden = false; }
 })();
 </script>
 </body>
