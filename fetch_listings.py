@@ -718,13 +718,16 @@ def geocode(listings):
             cache = json.load(f)
     except (OSError, ValueError):
         cache = {}
-    need = sorted({l.get("zip") for l in listings if l.get("zip") and l["zip"] not in cache})[:MAX_NEW_GEO]
+    def old_entry(z):  # cached before town names were stored
+        c = cache.get(z)
+        return isinstance(c, list) and len(c) < 4
+    need = sorted({l.get("zip") for l in listings if l.get("zip") and (l["zip"] not in cache or (not l.get("city") and old_entry(l["zip"])))})[:MAX_NEW_GEO]
     done = 0
     for z in need:
         try:
             d = http_json("https://api.zippopotam.us/us/" + z, timeout=20)
             pl = (d.get("places") or [{}])[0]
-            cache[z] = [round(float(pl["latitude"]), 3), round(float(pl["longitude"]), 3), (pl.get("state abbreviation") or "")]
+            cache[z] = [round(float(pl["latitude"]), 3), round(float(pl["longitude"]), 3), (pl.get("state abbreviation") or ""), (pl.get("place name") or "").strip()]
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 cache[z] = None  # not a real ZIP, do not ask again
@@ -738,6 +741,8 @@ def geocode(listings):
             l["lat"], l["lon"] = c[0], c[1]
             if not l.get("state") and len(c) > 2 and c[2]:
                 l["state"] = c[2]
+            if not l.get("city") and len(c) > 3 and c[3]:
+                l["city"] = c[3]  # the town that ZIP belongs to
     # listings with no usable ZIP (eBay often hides it): fall back to city + state
     def ckey(l):
         city, st = (l.get("city") or "").strip().lower(), (l.get("state") or "").strip().upper()
