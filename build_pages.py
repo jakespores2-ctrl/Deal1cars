@@ -890,7 +890,7 @@ def main():
 
     # sitemap
     today = now.strftime("%Y-%m-%d")
-    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/guides/how-to-buy-at-a-gsa-auction.html", "/guides/what-as-is-means-at-auction.html", "/guides/move-a-boat-you-won-at-auction.html", "/guides/outboard-motor-buying-checklist.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html"]
+    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/guides/how-to-buy-at-a-gsa-auction.html", "/guides/what-as-is-means-at-auction.html", "/guides/move-a-boat-you-won-at-auction.html", "/guides/outboard-motor-buying-checklist.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html", "/about.html"]
     urls = [(u, "1.0" if u == "/" else None) for u in fixed] + [(u, None) for u in written]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr in urls:
@@ -904,7 +904,7 @@ def main():
         with open(INDEX, encoding="utf-8") as f:
             idx = f.read()
         block = "<!--BROWSE-LINKS-->%s<!--/BROWSE-LINKS-->" % "".join(
-            '<li><a href="%s">%s</a></li>' % (e(u), e(t)) for u, t in type_links + state_links + GUIDE_LINKS + [("/auto-loan-calculator.html", "Auto loan calculator"), ("/scientific-calculator.html", "Scientific calculator"), ("/more-auction-sites.html", "More auction sites")])
+            '<li><a href="%s">%s</a></li>' % (e(u), e(t)) for u, t in type_links + state_links + GUIDE_LINKS + [("/auto-loan-calculator.html", "Auto loan calculator"), ("/scientific-calculator.html", "Scientific calculator"), ("/more-auction-sites.html", "More auction sites"), ("/about.html", "About Deal1Cars")])
         new = re.sub(r"<!--BROWSE-LINKS-->.*?<!--/BROWSE-LINKS-->", lambda m: block, idx, flags=re.S)
         if new != idx:
             with open(INDEX, "w", encoding="utf-8") as f:
