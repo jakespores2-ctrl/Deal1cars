@@ -56,7 +56,7 @@ JUNK_RE = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in JUNK_PHRASES) + r
 
 # Words to keep out of the vehicle, boat and aircraft pages (checked on the title only, so a boat description
 # that says "ships on a pallet" is not lost). The Tools & Parts page is not affected.
-VEHICLE_JUNK_RE = re.compile(r"(?<!\w)(?:a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?)(?!\w)", re.I)
+VEHICLE_JUNK_RE = re.compile(r"(?<!\w)(?:a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?|cpap|bipap|ventilators?|oxygen[- ]concentrators?|defibrillators?|infusion[- ]pumps?|hospital[- ]beds?|dental[- ]chairs?)(?!\w)", re.I)
 
 
 def is_junk(rec):
@@ -915,6 +915,35 @@ def enrich_towns(listings, client_id, secret, campaign):
         pass
 
 
+def stamp_first_seen(listings):
+    """Remember the first day each listing was seen (geo_cache.json keys "f:<id>") so the New this week page can sort by it.
+    The first run has no history, so listings that already exist are stamped "boot" and never count as new."""
+    try:
+        with open(GEO_FILE, encoding="utf-8") as fh:
+            cache = json.load(fh)
+    except (OSError, ValueError):
+        cache = {}
+    today = datetime.date.today().isoformat()
+    first_run = not any(k.startswith("f:") for k in cache)
+    ids = set()
+    for l in listings:
+        i = l.get("id")
+        if not i:
+            continue
+        ids.add(i)
+        k = "f:" + i
+        if k not in cache:
+            cache[k] = "boot" if first_run else today
+        if cache[k] != "boot":
+            l["firstSeen"] = cache[k]
+    for k in [k for k in cache if k.startswith("f:") and k[2:] not in ids]:
+        del cache[k]
+    tmp = GEO_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(cache, fh, separators=(",", ":"), sort_keys=True)
+    os.replace(tmp, GEO_FILE)
+
+
 def main():
     prev = load_previous()
     prev_items = prev.get("listings") if isinstance(prev.get("listings"), list) else []
@@ -982,6 +1011,10 @@ def main():
             enrich_towns(listings, cid, sec, campaign)
         except Exception as e:
             log("Town lookup skipped: %s" % e)
+    try:
+        stamp_first_seen(listings)
+    except Exception as ex:
+        log("First-seen dates skipped: %s" % ex)
     doc = {
         "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "affiliate": bool(campaign and "ebay" in sources and sources["ebay"].get("ok")),

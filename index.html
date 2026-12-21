@@ -258,6 +258,12 @@ html, body { background: var(--bg); color: var(--fg); }
 }
 
 .kwq { grid-column: 1 / -1; }
+.newwk { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 4px; padding: 12px 18px; border-radius: 16px; background: linear-gradient(135deg, #7c5cff, #4d8dff 70%, #3dd6c0); color: #fff; text-decoration: none; box-shadow: 0 4px 0 #3b2fa3; }
+.newwk:active { transform: translateY(2px); box-shadow: 0 2px 0 #3b2fa3; }
+.newwk b { font-size: 18px; font-weight: 800; }
+.newwk .nwtag { background: #fff; color: #4a35c9; font-weight: 800; font-size: 12px; letter-spacing: .08em; padding: 3px 9px; border-radius: 999px; }
+.newwk .nwsub { font-size: 13.5px; opacity: .92; margin-left: auto; }
+@media (max-width: 640px) { .newwk .nwsub { margin-left: 0; width: 100%; } }
 .toolsm { display: none; }
 @media (max-width: 640px) { .toolsm { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 4px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, #f6c15b, #f2994a 65%, #e8793a); color: #1d1405; font-size: 18px; text-decoration: none; box-shadow: 0 4px 0 #b9651f; } .toolsm:active { transform: translateY(2px); box-shadow: 0 2px 0 #b9651f; } .toolsm b { position: relative; font-weight: 800; letter-spacing: .01em; } .toolsm .tt { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.18)); } .toolsm .tl { transform: rotate(-18deg); } .toolsm .tm { transform: rotate(14deg); } .toolsm .tr { transform: rotate(18deg); } .toolsm .tx { transform: rotate(-10deg); } }
 .oad{display:flex;align-items:flex-end;position:relative;margin:22px 0 8px;padding:20px 22px;min-height:200px;border-radius:16px;text-decoration:none;color:#fff;overflow:hidden;box-sizing:border-box;background:linear-gradient(90deg,rgba(10,12,16,.92) 0%,rgba(10,12,16,.72) 38%,rgba(10,12,16,0) 70%),url(/oedro-truck.jpg) right 35%/62% auto no-repeat #14181d}
@@ -304,6 +310,7 @@ html, body { background: var(--bg); color: var(--fg); }
     <div class="fhead"><h2>Ending soon</h2><a href="#find">Search all listings &darr;</a></div>
     <div class="fgrid" id="fgrid"></div>
   </section>
+  <a class="newwk" href="browse/new-this-week.html"><span class="nwtag">NEW</span><b>New this week</b><span class="nwsub">Fresh listings added in the last 7 days &rarr;</span></a>
   <a class="toolsm" href="browse/tools-and-parts.html"><span class="tt tl" aria-hidden="true">&#128296;</span><span class="tt tm" aria-hidden="true">&#129691;</span><b>Tools &amp; Parts</b><span class="tt tr" aria-hidden="true">&#128295;</span><span class="tt tx" aria-hidden="true">&#9881;&#65039;</span></a>
 
   <section class="panel" id="find" aria-label="Search listings">
@@ -530,7 +537,10 @@ html, body { background: var(--bg); color: var(--fg); }
       var a = el("a", "dgo", (l.source === "dealer" ? "View dealer listing" : "View on " + (SRC[l.source] || "source site")) + " \u2197");
       a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer" + (l.source === "ebay" ? " sponsored" : ""); info.appendChild(a);
     }
-    info.appendChild(el("p", "dnote", l.source === "seller" ? "Posted by a private seller. Deal1Cars only displays listings and is not part of the sale. We do not check these listings, so verify the item, the title and the seller yourself, meet in a public place, and never send money in advance." : "Details come from the original listing and can be out of date. Check the listing before you bid or buy. Some links are affiliate links."));
+    info.appendChild(el("p", "dnote", l.source === "seller" ? "Posted by a private seller. Deal1Cars is not part of the sale. We review posts for obvious problems before they appear, but we cannot verify items or sellers, so check the item, the title and the seller yourself, meet in a public place, and never send money in advance." : "Details come from the original listing and can be out of date. Check the listing before you bid or buy. Some links are affiliate links."));
+    var rp = el("a", "dnote", "Report this listing"); rp.style.display = "inline-block"; rp.style.textDecoration = "underline";
+    rp.href = "mailto:Deal1cars.com@protonmail.com?subject=" + encodeURIComponent("Report listing: " + (l.title || "") + (l.id ? " (" + l.id + ")" : "")) + "&body=" + encodeURIComponent("What is wrong with this listing?\n");
+    info.appendChild(rp);
     detail.scrollTop = 0;
     if (!detail.open) { detail.showModal(); history.pushState({ dlg: 1 }, ""); detailOpen = true; }
   }
@@ -693,7 +703,7 @@ html, body { background: var(--bg); color: var(--fg); }
 
   var bound = false;
   function applyData(data) {
-    var JUNK = /\b(oil cans?|glass bottles?|brochures?|toys?|bottles?|tins?)\b/i, JUNK_T = /(?:^|[^\w])(?:smart[- ]?carts?|a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?)(?![\w])/i;
+    var JUNK = /\b(oil cans?|glass bottles?|brochures?|toys?|bottles?|tins?)\b/i, JUNK_T = /(?:^|[^\w])(?:smart[- ]?carts?|a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?|cpap|bipap|ventilators?|oxygen[- ]concentrators?|defibrillators?|infusion[- ]pumps?|hospital[- ]beds?|dental[- ]chairs?)(?![\w])/i;
     all = (data && Array.isArray(data.listings)) ? data.listings.filter(function (l) { return l && l.title && live(l) && !JUNK.test(l.title + " " + (l.desc || "")) && !JUNK_T.test(l.title); }) : [];
     all.forEach(function (l) { l._r = Math.random(); });
     if (data && data.updated) { var d = new Date(data.updated); if (!isNaN(d)) $("updated").textContent = "Updated " + d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + " " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }

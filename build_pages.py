@@ -133,7 +133,7 @@ BAR = ('<div class="sitebar"><a class="brand" href="/"><img src="/favicon.svg" a
 SRC = {"gsa": "GSA Auctions", "ebay": "eBay Motors", "dealer": "For sale"}
 
 
-VEHICLE_JUNK_RE = re.compile(r"(?<!\w)(?:smart[- ]?carts?|a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?)(?!\w)", re.I)
+VEHICLE_JUNK_RE = re.compile(r"(?<!\w)(?:smart[- ]?carts?|a[- ]system|pallets?|mini[- ]?computers?|service[- ]?carts?|cpap|bipap|ventilators?|oxygen[- ]concentrators?|defibrillators?|infusion[- ]pumps?|hospital[- ]beds?|dental[- ]chairs?)(?!\w)", re.I)
 
 
 def e(s):
@@ -845,6 +845,20 @@ def main():
              stats_block(rows, "listings", now, " in " + name, show_types=True), None, STATE_THEME.get(s), False, state_info(s, name, rows, set(states), st_type_links.get(s, [])))
         written.append(path)
 
+    # New this week
+    cutoff = (now - datetime.timedelta(days=7)).strftime("%Y-%m-%d")
+    fresh = [l for l in listings if (l.get("firstSeen") or "") >= cutoff]
+    fresh.sort(key=lambda l: l.get("firstSeen") or "", reverse=True)
+    nw_path = "/browse/new-this-week.html"
+    nw_stats = stats_block(fresh, "new listings", now, " this week", show_types=True)
+    page(os.path.join(OUT_DIR, "new-this-week.html"), "New Auction Listings This Week | Deal1Cars",
+         "%d auction and for-sale listings added in the last 7 days: vehicles, boats, outboards, trailers and more. Updated hourly." % len(fresh),
+         "New Listings This Week", ["Auctions and sales added to Deal1Cars in the last 7 days, newest first. Each button opens the original listing.",
+                                    "This page updates every hour, so check back often for fresh deals."],
+         fresh, len(fresh), "", updated, type_links + [("/", "All auctions")], nw_path, len(fresh) < 5, nw_stats)
+    if len(fresh) >= 5:
+        written.append(nw_path)
+
     # GSA listing pages
     listing_urls = []
     try:
@@ -904,7 +918,7 @@ def main():
         with open(INDEX, encoding="utf-8") as f:
             idx = f.read()
         block = "<!--BROWSE-LINKS-->%s<!--/BROWSE-LINKS-->" % "".join(
-            '<li><a href="%s">%s</a></li>' % (e(u), e(t)) for u, t in type_links + state_links + GUIDE_LINKS + [("/auto-loan-calculator.html", "Auto loan calculator"), ("/scientific-calculator.html", "Scientific calculator"), ("/more-auction-sites.html", "More auction sites"), ("/about.html", "About Deal1Cars")])
+            '<li><a href="%s">%s</a></li>' % (e(u), e(t)) for u, t in type_links + state_links + GUIDE_LINKS + [("/auto-loan-calculator.html", "Auto loan calculator"), ("/scientific-calculator.html", "Scientific calculator"), ("/more-auction-sites.html", "More auction sites"), ("/about.html", "About Deal1Cars"), ("/browse/new-this-week.html", "New this week")])
         new = re.sub(r"<!--BROWSE-LINKS-->.*?<!--/BROWSE-LINKS-->", lambda m: block, idx, flags=re.S)
         if new != idx:
             with open(INDEX, "w", encoding="utf-8") as f:
