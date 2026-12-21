@@ -904,7 +904,7 @@ def main():
         with open(INDEX, encoding="utf-8") as f:
             idx = f.read()
         block = "<!--BROWSE-LINKS-->%s<!--/BROWSE-LINKS-->" % "".join(
-            '<li><a href="%s">%s</a></li>' % (e(u), e(t)) for u, t in type_links + state_links)
+            '<li><a href="%s">%s</a></li>' % (e(u), e(t)) for u, t in type_links + state_links + GUIDE_LINKS + [("/auto-loan-calculator.html", "Auto loan calculator"), ("/scientific-calculator.html", "Scientific calculator"), ("/more-auction-sites.html", "More auction sites")])
         new = re.sub(r"<!--BROWSE-LINKS-->.*?<!--/BROWSE-LINKS-->", lambda m: block, idx, flags=re.S)
         if new != idx:
             with open(INDEX, "w", encoding="utf-8") as f:
