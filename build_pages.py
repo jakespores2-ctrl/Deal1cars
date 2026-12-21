@@ -161,6 +161,48 @@ def is_future(l, now):
     return d == datetime.datetime.max or d.date() >= now.date()
 
 
+NEIGHBORS = {k: v.split() for k, v in (x.split(":") for x in "AL:FL GA MS TN|AZ:CA CO NV NM UT|AR:LA MS MO OK TN TX|CA:AZ NV OR|CO:AZ KS NE NM OK UT WY|CT:MA NY RI|DE:MD NJ PA|DC:MD VA|FL:AL GA|GA:AL FL NC SC TN|ID:MT NV OR UT WA WY|IL:IN IA KY MO WI|IN:IL KY MI OH|IA:IL MN MO NE SD WI|KS:CO MO NE OK|KY:IL IN MO OH TN VA WV|LA:AR MS TX|ME:NH|MD:DE PA VA WV DC|MA:CT NH NY RI VT|MI:IN OH WI|MN:IA ND SD WI|MS:AL AR LA TN|MO:AR IL IA KS KY NE OK TN|MT:ID ND SD WY|NE:CO IA KS MO SD WY|NV:AZ CA ID OR UT|NH:MA ME VT|NJ:DE NY PA|NM:AZ CO OK TX UT|NY:CT MA NJ PA VT|NC:GA SC TN VA|ND:MN MT SD|OH:IN KY MI PA WV|OK:AR CO KS MO NM TX|OR:CA ID NV WA|PA:DE MD NJ NY OH WV|RI:CT MA|SC:GA NC|SD:IA MN MT ND NE WY|TN:AL AR GA KY MS MO NC VA|TX:AR LA NM OK|UT:AZ CO ID NV NM WY|VT:MA NH NY|VA:KY MD NC TN WV DC|WA:ID OR|WV:KY MD OH PA VA|WI:IL IA MI MN|WY:CO ID MT NE SD UT".split("|"))}
+GUIDE_LINKS = [("/guides/how-to-buy-government-surplus-vehicle.html", "Guide: buying government surplus vehicles"),
+               ("/guides/how-to-buy-a-boat-at-auction.html", "Guide: buying a boat at auction"),
+               ("/guides/inspect-a-government-surplus-truck.html", "Guide: inspecting a surplus truck"),
+               ("/guides/auction-fees-and-hidden-costs.html", "Guide: auction fees and hidden costs")]
+CAT_WORDS = {"vehicle": "cars and trucks", "boat": "boats", "outboard": "outboard motors", "trailer": "trailers", "motorcycle": "motorcycles and ATVs",
+             "rv": "RVs and motorhomes", "aircraft": "aircraft", "equipment": "heavy equipment"}
+
+
+def state_info(code, name, rows, states):
+    """Text that is different for every state because it is built from that state's current listings."""
+    n = len(rows)
+    if not n:
+        return ""
+    counts = {}
+    for l in rows:
+        counts[l.get("category") or "vehicle"] = counts.get(l.get("category") or "vehicle", 0) + 1
+    parts = ["%d %s" % (v, CAT_WORDS.get(k, k)) for k, v in sorted(counts.items(), key=lambda kv: -kv[1])][:5]
+    prices = sorted(l["price"] for l in rows if isinstance(l.get("price"), (int, float)) and l["price"] > 0)
+    gsa = sum(1 for l in rows if l.get("source") == "gsa")
+    ebay = sum(1 for l in rows if l.get("source") == "ebay")
+    p1 = "Deal1Cars currently lists %d auction%s and sale%s in %s: %s." % (n, "" if n == 1 else "s", "" if n == 1 else "s", name, ", ".join(parts))
+    if prices:
+        p1 += " Listed prices run from $%s to $%s." % (format(int(prices[0]), ","), format(int(prices[-1]), ","))
+    if gsa or ebay:
+        p1 += " %d come from GSA Auctions and %d from eBay Motors." % (gsa, ebay)
+    nxt = [l for l in rows if l.get("endDate") or l.get("endAt")]
+    nxt.sort(key=parse_end)
+    if nxt and parse_end(nxt[0]) != datetime.datetime.max:
+        p1 += " The next one to close is %s." % (nxt[0].get("title") or "").strip()
+    nb = [(s2, STATES[s2]) for s2 in NEIGHBORS.get(code, []) if s2 in states]
+    nb_html = ""
+    if nb:
+        nb_html = '<p>Also browse nearby: %s.</p>' % ", ".join('<a href="/browse/government-surplus-vehicles-%s.html">%s</a>' % (slugify(nm), e(nm)) for _c, nm in nb)
+    return ('<section class="more-info stateinfo"><h2>%s auctions at a glance</h2><p>%s</p>%s'
+            '<h2>Buying in %s: common questions</h2>'
+            '<p><b>Can I bid from another state?</b> Usually yes. GSA Auctions and eBay Motors are open to bidders nationwide, but you normally arrange and pay for pickup yourself, and each sale has its own terms.</p>'
+            '<p><b>Who handles the title and tax?</b> Your state motor vehicle agency does, in the state where you register the vehicle. Sales or use tax is typically due then, and rates and inspection rules differ, so check with them before you bid.</p>'
+            '<p><b>How current is this page?</b> It is rebuilt every hour from GSA Auctions and eBay Motors listings. Always confirm details and end times on the original listing. See our guides on <a href="/guides/how-to-buy-government-surplus-vehicle.html">buying surplus vehicles</a> and <a href="/guides/auction-fees-and-hidden-costs.html">auction fees</a>.</p>'
+            '</section>') % (e(name), e(p1), nb_html, e(name))
+
+
 def card(l):
     url = l.get("url") or ""
     if not re.match(r"^https?://", url, re.I):
@@ -370,7 +412,8 @@ def stats_block(rows, subject, now, place="", show_types=False, show_states=Fals
             % (e(subject.capitalize()), e(" ".join(sent)), tiles_html, extra))
 
 
-def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None, theme=None, compact=False):
+def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None, theme=None, compact=False, after=""):
+    extra_links = list(extra_links) + GUIDE_LINKS
     cards = "".join(card(l) for l in rows[:MAX_CARDS])
     if cards:
         body = '<ul class="grid">%s</ul>' % cards
@@ -410,6 +453,12 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
            '<div class="mobnav"><a href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
         e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + PFEAT_CSS + extra_css + PHONE_CSS, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
+    if after:
+        doc = doc.replace("<!-- AD SPACE: bottom banner", after + "<!-- AD SPACE: bottom banner", 1)
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Auctions", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": h1.split(":")[0], "item": SITE + canonical_path}]}
+    doc = doc.replace("<style>", '<script type="application/ld+json">%s</script><style>' % json.dumps(crumb, ensure_ascii=False).replace("</", "<\\/"), 1)
     if compact:  # type pages: listings first, no top ad, disclosure moves under the grid
         doc = re.sub(r'<!-- AD SPACE: top banner[^>]*-->\s*<div class="ad ad-top"[^>]*>Ad space</div>', "", doc)
         disc = '<p class="meta-line">Disclosure: some eBay links are affiliate links, so we may earn a commission if you buy, at no extra cost to you.</p>'
@@ -669,7 +718,7 @@ def main():
         page(os.path.join(OUT_DIR, slug + ".html"), "%s | Deal1Cars" % h1,
              "%d government surplus and eBay Motors auctions in %s: cars, trucks, boats and more. Updated hourly." % (len(rows), name),
              h1, intro, rows, len(rows), "state=%s" % s, updated, type_links + [("/", "All auctions")], path, False,
-             stats_block(rows, "listings", now, " in " + name, show_types=True), None, STATE_THEME.get(s))
+             stats_block(rows, "listings", now, " in " + name, show_types=True), None, STATE_THEME.get(s), False, state_info(s, name, rows, set(states)))
         written.append(path)
 
     tp = parts_page(now, updated)
@@ -678,7 +727,7 @@ def main():
 
     # sitemap
     today = now.strftime("%Y-%m-%d")
-    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html"]
+    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html"]
     urls = [(u, "1.0" if u == "/" else None) for u in fixed] + [(u, None) for u in written]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr in urls:
