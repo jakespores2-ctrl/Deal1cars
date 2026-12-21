@@ -162,7 +162,11 @@ def is_future(l, now):
 
 
 NEIGHBORS = {k: v.split() for k, v in (x.split(":") for x in "AL:FL GA MS TN|AZ:CA CO NV NM UT|AR:LA MS MO OK TN TX|CA:AZ NV OR|CO:AZ KS NE NM OK UT WY|CT:MA NY RI|DE:MD NJ PA|DC:MD VA|FL:AL GA|GA:AL FL NC SC TN|ID:MT NV OR UT WA WY|IL:IN IA KY MO WI|IN:IL KY MI OH|IA:IL MN MO NE SD WI|KS:CO MO NE OK|KY:IL IN MO OH TN VA WV|LA:AR MS TX|ME:NH|MD:DE PA VA WV DC|MA:CT NH NY RI VT|MI:IN OH WI|MN:IA ND SD WI|MS:AL AR LA TN|MO:AR IL IA KS KY NE OK TN|MT:ID ND SD WY|NE:CO IA KS MO SD WY|NV:AZ CA ID OR UT|NH:MA ME VT|NJ:DE NY PA|NM:AZ CO OK TX UT|NY:CT MA NJ PA VT|NC:GA SC TN VA|ND:MN MT SD|OH:IN KY MI PA WV|OK:AR CO KS MO NM TX|OR:CA ID NV WA|PA:DE MD NJ NY OH WV|RI:CT MA|SC:GA NC|SD:IA MN MT ND NE WY|TN:AL AR GA KY MS MO NC VA|TX:AR LA NM OK|UT:AZ CO ID NV NM WY|VT:MA NH NY|VA:KY MD NC TN WV DC|WA:ID OR|WV:KY MD OH PA VA|WI:IL IA MI MN|WY:CO ID MT NE SD UT".split("|"))}
-GUIDE_LINKS = [("/guides/how-to-buy-government-surplus-vehicle.html", "Guide: buying government surplus vehicles"),
+GUIDE_LINKS = [("/guides/how-to-buy-at-a-gsa-auction.html", "Guide: how a GSA auction works"),
+               ("/guides/what-as-is-means-at-auction.html", "Guide: what as-is means"),
+               ("/guides/move-a-boat-you-won-at-auction.html", "Guide: moving a boat you won"),
+               ("/guides/outboard-motor-buying-checklist.html", "Guide: outboard motor checklist"),
+("/guides/how-to-buy-government-surplus-vehicle.html", "Guide: buying government surplus vehicles"),
                ("/guides/how-to-buy-a-boat-at-auction.html", "Guide: buying a boat at auction"),
                ("/guides/inspect-a-government-surplus-truck.html", "Guide: inspecting a surplus truck"),
                ("/guides/auction-fees-and-hidden-costs.html", "Guide: auction fees and hidden costs")]
@@ -170,7 +174,7 @@ CAT_WORDS = {"vehicle": "cars and trucks", "boat": "boats", "outboard": "outboar
              "rv": "RVs and motorhomes", "aircraft": "aircraft", "equipment": "heavy equipment"}
 
 
-def state_info(code, name, rows, states):
+def state_info(code, name, rows, states, st_types=()):
     """Text that is different for every state because it is built from that state's current listings."""
     n = len(rows)
     if not n:
@@ -195,12 +199,108 @@ def state_info(code, name, rows, states):
     nb_html = ""
     if nb:
         nb_html = '<p>Also browse nearby: %s.</p>' % ", ".join('<a href="/browse/government-surplus-vehicles-%s.html">%s</a>' % (slugify(nm), e(nm)) for _c, nm in nb)
+    if st_types:
+        nb_html = '<p>Browse %s by type: %s.</p>' % (e(name), ", ".join('<a href="%s">%s</a>' % (u, e(t)) for u, t in st_types)) + nb_html
     return ('<section class="more-info stateinfo"><h2>%s auctions at a glance</h2><p>%s</p>%s'
             '<h2>Buying in %s: common questions</h2>'
             '<p><b>Can I bid from another state?</b> Usually yes. GSA Auctions and eBay Motors are open to bidders nationwide, but you normally arrange and pay for pickup yourself, and each sale has its own terms.</p>'
             '<p><b>Who handles the title and tax?</b> Your state motor vehicle agency does, in the state where you register the vehicle. Sales or use tax is typically due then, and rates and inspection rules differ, so check with them before you bid.</p>'
             '<p><b>How current is this page?</b> It is rebuilt every hour from GSA Auctions and eBay Motors listings. Always confirm details and end times on the original listing. See our guides on <a href="/guides/how-to-buy-government-surplus-vehicle.html">buying surplus vehicles</a> and <a href="/guides/auction-fees-and-hidden-costs.html">auction fees</a>.</p>'
             '</section>') % (e(name), e(p1), nb_html, e(name))
+
+
+CAT_PLURAL = {"vehicle": "Cars and Trucks", "boat": "Boats", "outboard": "Outboard Motors", "trailer": "Trailers", "motorcycle": "Motorcycles and ATVs",
+              "rv": "RVs and Motorhomes", "aircraft": "Aircraft", "equipment": "Heavy Equipment"}
+CAT_SLUG = {"vehicle": "cars-and-trucks", "boat": "boats", "outboard": "outboard-motors", "trailer": "trailers", "motorcycle": "motorcycles-and-atvs",
+            "rv": "rvs-and-motorhomes", "aircraft": "aircraft", "equipment": "heavy-equipment"}
+CAT_GUIDE = {"boat": ("/guides/how-to-buy-a-boat-at-auction.html", "How to buy a boat at auction"),
+             "outboard": ("/guides/outboard-motor-buying-checklist.html", "Outboard motor buying checklist"),
+             "vehicle": ("/guides/inspect-a-government-surplus-truck.html", "How to inspect a government surplus truck")}
+MIN_ST_TYPE = 3
+LISTING_DIR = os.environ.get("LISTING_DIR", "listing")
+
+
+def st_type_path(cat, st):
+    return "/browse/%s-at-auction-in-%s.html" % (CAT_SLUG[cat], slugify(STATES[st]))
+
+
+def listing_slug(l):
+    base = slugify("%s %s %s" % (l.get("title") or "", l.get("city") or "", l.get("state") or ""))[:90].strip("-")
+    return "%s-%s" % (base, re.sub(r"[^a-z0-9]", "", (l.get("id") or "").lower()))
+
+
+def state_type_after(cat, st, rows):
+    name = STATES[st]
+    words = CAT_PLURAL[cat].lower()
+    prices = sorted(l["price"] for l in rows if isinstance(l.get("price"), (int, float)) and l["price"] > 0)
+    cities = {}
+    for l in rows:
+        if l.get("city"):
+            cities[l["city"]] = cities.get(l["city"], 0) + 1
+    top = sorted(cities.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
+    p = "This page lists %d %s currently offered in %s." % (len(rows), words, name)
+    if top:
+        p += " Pickup locations include %s." % ", ".join(c for c, _n in top)
+    if prices:
+        p += " Current bids and asking prices run from $%s to $%s." % (format(int(prices[0]), ","), format(int(prices[-1]), ","))
+    g = CAT_GUIDE.get(cat)
+    links = ['<a href="/browse/government-surplus-vehicles-%s.html">All auctions in %s</a>' % (slugify(name), e(name))]
+    links.append('<a href="/browse/%s-at-auction.html">%s across the US</a>' % (CAT_SLUG[cat] if cat != "vehicle" else "government-surplus-cars-and-trucks", e(CAT_PLURAL[cat])))
+    if g:
+        links.append('<a href="%s">%s</a>' % g)
+    return ('<section class="more-info stateinfo"><h2>%s at auction in %s</h2><p>%s</p><p>Auction items are usually sold as-is and picked up by the buyer, so check the original listing for photos, '
+            'condition notes and pickup rules before you bid. Your state motor vehicle or boating agency handles titles and registration where it applies.</p><p>%s</p></section>'
+            % (e(CAT_PLURAL[cat]), e(name), e(p), " &middot; ".join(links)))
+
+
+def listing_page_html(l, similar, now):
+    title = l["title"]
+    loc = ", ".join(x for x in (l.get("city"), l.get("state")) if x)
+    d = l.get("_d") or {}
+    lots = d.get("lots") or ([l["desc"]] if l.get("desc") else [])
+    price = l.get("price")
+    facts = []
+    if price:
+        facts.append(("Current bid", "$%s" % format(int(round(price)), ",")))
+    else:
+        facts.append(("Current bid", "No bids yet"))
+    if l.get("bids") is not None:
+        facts.append(("Bidders", str(l.get("bids") or 0)))
+    if l.get("endDate"):
+        facts.append(("Auction ends", l["endDate"]))
+    if loc:
+        facts.append(("Pickup location", loc))
+    if l.get("year"):
+        facts.append(("Year", str(l["year"])))
+    if l.get("seller"):
+        facts.append(("Selling agency", l["seller"]))
+    if d.get("sale"):
+        facts.append(("GSA sale / lot", "%s / %s" % (d["sale"], d.get("lot") or "")))
+    facts.append(("Category", CAT_PLURAL.get(l.get("category") or "vehicle", "Vehicles")))
+    img = l.get("image") or ""
+    imgh = ('<img src="%s" alt="%s" referrerpolicy="no-referrer" width="640" height="400">' % (e(img), e(title))) if re.match(r"^https?://", img, re.I) else ""
+    desc_html = "".join("<p>%s</p>" % e(t) for t in lots)
+    sim = "".join('<li><a href="/listing/%s.html">%s</a>%s</li>' % (listing_slug(s), e(s["title"]), (" &ndash; $%s" % format(int(s["price"]), ",")) if s.get("price") else "") for s in similar)
+    st = (l.get("state") or "").upper()
+    cat = l.get("category") or "vehicle"
+    nav = []
+    if st in STATES:
+        nav.append('<a href="/browse/government-surplus-vehicles-%s.html">All auctions in %s</a>' % (slugify(STATES[st]), e(STATES[st])))
+    g = CAT_GUIDE.get(cat)
+    if g:
+        nav.append('<a href="%s">%s</a>' % g)
+    nav.append('<a href="/guides/how-to-buy-government-surplus-vehicle.html">How to buy at a government auction</a>')
+    nav.append('<a href="/guides/auction-fees-and-hidden-costs.html">Auction fees and hidden costs</a>')
+    body = ('<div class="lst"><div>%s</div><div><table class="facts">%s</table>'
+            '<p><a class="view" href="%s" target="_blank" rel="noopener noreferrer">Bid on GSA Auctions &#8599;</a></p></div></div>'
+            '<h2>Description</h2>%s%s<h2>Related</h2><p>%s</p>'
+            '<small class="note">Details come from the GSA Auctions listing and can change. Bids and end times on this page are as of the latest hourly update; confirm everything on the original listing before you bid. Deal1Cars is not the seller and does not take bids.</small>'
+            % (imgh, "".join("<tr><th>%s</th><td>%s</td></tr>" % (e(a), e(b)) for a, b in facts), e(l["url"]), desc_html,
+               ('<h2>Similar listings</h2><ul class="simil">%s</ul>' % sim) if sim else "", " &middot; ".join(nav)))
+    return body
+
+
+LISTING_CSS = ".lst{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lst img{width:100%;height:auto;border-radius:10px}@media(max-width:700px){.lst{grid-template-columns:1fr}}.facts{width:100%;border-collapse:collapse}.facts th{text-align:left;color:#9aa;font-weight:600;padding:6px 8px 6px 0;white-space:nowrap}.facts td{padding:6px 0}.simil{padding-left:18px}.simil li{margin:4px 0}"
 
 
 def card(l):
@@ -708,18 +808,81 @@ def main():
             written.append(path)
             built_types += 1
 
+    # state x type pages ("Boats at Auction in Texas")
+    st_type_links = {}
+    for s in states:
+        for cat in CAT_SLUG:
+            rws = [l for l in by_state[s] if (l.get("category") or "vehicle") == cat]
+            if len(rws) < MIN_ST_TYPE:
+                continue
+            name = STATES[s]
+            h1 = "%s at Auction in %s" % (CAT_PLURAL[cat], name)
+            path = st_type_path(cat, s)
+            page(os.path.join(OUT_DIR, os.path.basename(path)), "%s | Deal1Cars" % h1,
+                 "%d %s at auction in %s from GSA Auctions and eBay Motors, with current bids and end dates. Updated hourly." % (len(rws), CAT_PLURAL[cat].lower(), name),
+                 h1, ["%d %s currently listed in %s on GSA Auctions and eBay Motors." % (len(rws), CAT_PLURAL[cat].lower(), name),
+                      "Each button opens the original listing with photos, pickup location and bid details."],
+                 rws, len(rws), "state=%s&type=%s" % (s, cat), updated,
+                 [("/browse/government-surplus-vehicles-%s.html" % slugify(name), "All auctions in %s" % name), ("/", "All auctions")] + type_links,
+                 path, False, stats_block(rws, CAT_PLURAL[cat].lower(), now, " in " + name), None, STATE_THEME.get(s), False, state_type_after(cat, s, rws))
+            written.append(path)
+            st_type_links.setdefault(s, []).append((path, "%s (%d)" % (CAT_PLURAL[cat], len(rws))))
+
     for s in states:
         name, rows = STATES[s], by_state[s]
         slug = "government-surplus-vehicles-%s" % slugify(name)
-        h1 = "Government Surplus Vehicles and Boats in %s" % name
+        cnt = {}
+        for l in rows:
+            cnt[l.get("category") or "vehicle"] = cnt.get(l.get("category") or "vehicle", 0) + 1
+        topc = [CAT_PLURAL[k] for k, _v in sorted(cnt.items(), key=lambda kv: -kv[1]) if k in CAT_PLURAL][:3]
+        h1 = "%s at Auction in %s" % (" and ".join([", ".join(topc[:-1]), topc[-1]] if len(topc) > 2 else topc) or "Vehicles and Boats", name)
         intro = ["%d vehicle, boat and trailer auction%s currently listed in %s on GSA Auctions and eBay Motors." % (len(rows), "" if len(rows) == 1 else "s", name),
                  "Each button opens the original listing, where you can see photos, pickup location and bid details. Check inspection and pickup rules before you bid."]
         path = "/browse/%s.html" % slug
         page(os.path.join(OUT_DIR, slug + ".html"), "%s | Deal1Cars" % h1,
              "%d government surplus and eBay Motors auctions in %s: cars, trucks, boats and more. Updated hourly." % (len(rows), name),
              h1, intro, rows, len(rows), "state=%s" % s, updated, type_links + [("/", "All auctions")], path, False,
-             stats_block(rows, "listings", now, " in " + name, show_types=True), None, STATE_THEME.get(s), False, state_info(s, name, rows, set(states)))
+             stats_block(rows, "listings", now, " in " + name, show_types=True), None, STATE_THEME.get(s), False, state_info(s, name, rows, set(states), st_type_links.get(s, [])))
         written.append(path)
+
+    # GSA listing pages
+    listing_urls = []
+    try:
+        with open("gsa_details.json", encoding="utf-8") as fh:
+            details = json.load(fh)
+    except (OSError, ValueError):
+        details = {}
+    if os.path.isdir(LISTING_DIR):
+        for fn in os.listdir(LISTING_DIR):
+            if fn.endswith(".html"):
+                os.remove(os.path.join(LISTING_DIR, fn))
+    gsa_rows = [l for l in listings if l.get("source") == "gsa" and l.get("id") and re.match(r"^https?://", l.get("url") or "")]
+    for l in gsa_rows:
+        l["_d"] = details.get(l["id"]) or {}
+    for l in gsa_rows:
+        cat = l.get("category") or "vehicle"
+        pool = [s2 for s2 in gsa_rows if s2 is not l and (s2.get("category") or "vehicle") == cat]
+        pool.sort(key=lambda s2: (0 if s2.get("state") == l.get("state") else 1, parse_end(s2)))
+        similar = pool[:5]
+        lots = (l["_d"].get("lots") or [l.get("desc") or ""])
+        thin = sum(len(t) for t in lots) < 150
+        loc = ", ".join(x for x in (l.get("city"), l.get("state")) if x)
+        path = "/listing/%s.html" % listing_slug(l)
+        ttl = ("%s%s | Deal1Cars" % (l["title"], (" in " + loc) if loc else ""))[:110]
+        dsc = ("%s%s. %s Government auction on GSA Auctions, listed by Deal1Cars." % (l["title"], (", " + loc) if loc else "",
+               ("Current bid $%s." % format(int(l["price"]), ",")) if l.get("price") else "No bids yet."))[:300]
+        page(os.path.join(LISTING_DIR, os.path.basename(path)), ttl, dsc, l["title"], [], [], 0, "", updated, [("/", "All auctions")], path, thin,
+             "", "<h1>%s</h1>%s" % (e(l["title"]), listing_page_html(l, similar, now)), None, False)
+        fp = os.path.join(LISTING_DIR, os.path.basename(path))
+        with open(fp, encoding="utf-8") as fh:
+            htm = fh.read()
+        with open(fp, "w", encoding="utf-8") as fh:
+            htm = re.sub(r'<p class="meta-line">.*?</p>', "", htm, flags=re.S)
+            fh.write(htm.replace("</style>", LISTING_CSS + "</style>", 1))
+        if not thin:
+            listing_urls.append(path)
+    written.extend(listing_urls)
+    print("GSA listing pages: %d built, %d indexable." % (len(gsa_rows), len(listing_urls)))
 
     tp = parts_page(now, updated)
     if tp:
@@ -727,7 +890,7 @@ def main():
 
     # sitemap
     today = now.strftime("%Y-%m-%d")
-    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html"]
+    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/guides/how-to-buy-at-a-gsa-auction.html", "/guides/what-as-is-means-at-auction.html", "/guides/move-a-boat-you-won-at-auction.html", "/guides/outboard-motor-buying-checklist.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html"]
     urls = [(u, "1.0" if u == "/" else None) for u in fixed] + [(u, None) for u in written]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr in urls:

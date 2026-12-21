@@ -151,6 +151,7 @@ def lower_keys(d):
     return {str(k).lower(): v for k, v in d.items()} if isinstance(d, dict) else {}
 
 
+GSA_DETAILS = {}  # full lot text for the GSA listing pages (written to gsa_details.json, not listings.json)
 GSA_OTHER = []  # GSA lots that are not vehicles (tools, parts and so on); the Tools & Parts page uses them
 
 
@@ -184,6 +185,14 @@ def transform_gsa(results, today):
         if image and not image.lower().startswith("http"):
             image = ""
         year = YEAR_RE.search(name)
+        lot_texts = []
+        for lt in lots[:6]:
+            if isinstance(lt, dict):
+                t = (lower_keys(lt).get("lotdescript") or "").strip()
+                if t:
+                    lot_texts.append(t[:1500])
+        GSA_DETAILS["gsa-" + key] = {"lots": lot_texts, "sale": str(r.get("saleno") or ""), "lot": str(r.get("lotno") or ""),
+                                     "start": (r.get("aucstartdt") or "").strip()[:10]}
         out.append({
             "id": "gsa-" + key,
             "source": "gsa",
@@ -984,6 +993,13 @@ def main():
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, OUT)
     log("Wrote %d listings to %s" % (len(listings), OUT))
+    try:
+        keep = {l["id"]: GSA_DETAILS[l["id"]] for l in listings if l.get("id") in GSA_DETAILS}
+        with open("gsa_details.json", "w", encoding="utf-8") as fh:
+            json.dump(keep, fh, ensure_ascii=False, separators=(",", ":"))
+        log("Wrote details for %d GSA lots." % len(keep))
+    except Exception as ex:
+        log("GSA details skipped: %s" % ex)
     write_parts(cid, sec, campaign, load_previous_parts())
     return 0
 
