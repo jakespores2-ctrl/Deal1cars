@@ -303,8 +303,8 @@ def listing_page_html(l, similar, now):
 LISTING_CSS = ".lst{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lst img{width:100%;height:auto;border-radius:10px}@media(max-width:700px){.lst{grid-template-columns:1fr}}.facts{width:100%;border-collapse:collapse}.facts th{text-align:left;color:#9aa;font-weight:600;padding:6px 8px 6px 0;white-space:nowrap}.facts td{padding:6px 0}.simil{padding-left:18px}.simil li{margin:4px 0}"
 
 
-FLT_CSS = ".flt{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.flt label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}.flt select{min-width:170px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}.flt .fc{margin-left:auto;color:var(--muted);font-size:13px}.flt .fe{display:none;width:100%;color:var(--muted)}"
-FLT_JS = "<script>(function(){var s=document.getElementById('fst'),p=document.getElementById('fpr'),c=document.getElementById('fcount'),e=document.getElementById('fempty'),cs=[].slice.call(document.querySelectorAll('.grid .card'));function go(){var st=s.value,mx=+p.value||0,n=0;cs.forEach(function(x){var ok=(!st||x.getAttribute('data-st')===st)&&(!mx||(+x.getAttribute('data-p')>0&&+x.getAttribute('data-p')<=mx));x.style.display=ok?'':'none';if(ok)n++;});c.textContent=n+' of '+cs.length+' shown';e.style.display=n?'none':'block';}s.onchange=p.onchange=go;go();})();</script>"
+FLT_CSS = ".nwh{margin:16px 0 8px;font-size:17px}.nwrow{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;margin-bottom:6px}.nwbottom{margin:22px 0 6px}.flt{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.flt label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}.flt select{min-width:170px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}.flt .fc{margin-left:auto;color:var(--muted);font-size:13px}.flt .fe{display:none;width:100%;color:var(--muted)}"
+FLT_JS = "<script>(function(){var s=document.getElementById('fst'),p=document.getElementById('fpr'),c=document.getElementById('fcount'),e=document.getElementById('fempty'),cs=[].slice.call(document.querySelectorAll('.grid:not(.nwrow) .card'));function go(){var st=s.value,mx=+p.value||0,n=0;cs.forEach(function(x){var ok=(!st||x.getAttribute('data-st')===st)&&(!mx||(+x.getAttribute('data-p')>0&&+x.getAttribute('data-p')<=mx));x.style.display=ok?'':'none';if(ok)n++;});c.textContent=n+' of '+cs.length+' shown';e.style.display=n?'none':'block';}s.onchange=p.onchange=go;go();})();</script>"
 
 
 def filter_bar(rows):
@@ -525,13 +525,27 @@ def stats_block(rows, subject, now, place="", show_types=False, show_states=Fals
             % (e(subject.capitalize()), e(" ".join(sent)), tiles_html, extra))
 
 
-def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None, theme=None, compact=False, after="", flt="", noads=False):
+def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None, theme=None, compact=False, after="", flt="", noads=False, lead_cards=0):
     extra_links = list(extra_links) + GUIDE_LINKS
+    row_html = bottom_stats = ""
+    if lead_cards and len(rows) > lead_cards and stats:
+        row_html = '<h3 class="nwh">Newest listings</h3><ul class="grid nwrow">%s</ul>' % "".join(card(l) for l in rows[:lead_cards])
+        rows = rows[lead_cards:]
+        mt = re.search(r"<p>By type: .*?</p>", stats, re.S)
+        mn = re.search(r'<small class="note">.*?</small>', stats, re.S)
+        for m_ in (mt, mn):
+            if m_:
+                bottom_stats += m_.group(0)
+                stats = stats.replace(m_.group(0), "", 1)
+        stats = stats.replace("</p>", "</p>" + row_html, 1)
+        bottom_stats = '<section class="stats nwbottom">%s</section>' % bottom_stats
     cards = "".join(card(l) for l in rows[:MAX_CARDS])
     if cards:
         body = '<ul class="grid">%s</ul>' % cards
     else:
         body = '<div class="empty"><h2>No listings right now</h2><p>New listings are added every day. Try the <a href="/">full search</a>.</p></div>'
+    if bottom_stats:
+        body += bottom_stats
     more = ('<a class="cta" href="/?%s">Search and filter all %s listings</a>' % (e(home_q), format(total, ","))) if total else ""
     if body_html is not None:
         body, more = body_html, ""
@@ -873,7 +887,7 @@ def main():
          "%d auction and for-sale listings added in the last 7 days: vehicles, boats, outboards, trailers and more. Updated hourly." % len(fresh),
          "New Listings This Week", ["Auctions and sales added to Deal1Cars in the last 7 days, newest first. Each button opens the original listing.",
                                     "This page updates every hour, so check back often for fresh deals."],
-         fresh, len(fresh), "", updated, type_links + [("/", "All auctions")], nw_path, len(fresh) < 5, nw_stats, None, None, False, "", filter_bar(fresh) if fresh else "", True)
+         fresh, len(fresh), "", updated, type_links + [("/", "All auctions")], nw_path, len(fresh) < 5, nw_stats, None, None, False, "", filter_bar(fresh) if fresh else "", True, 4)
     if len(fresh) >= 5:
         written.append(nw_path)
 
