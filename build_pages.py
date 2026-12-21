@@ -303,6 +303,19 @@ def listing_page_html(l, similar, now):
 LISTING_CSS = ".lst{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lst img{width:100%;height:auto;border-radius:10px}@media(max-width:700px){.lst{grid-template-columns:1fr}}.facts{width:100%;border-collapse:collapse}.facts th{text-align:left;color:#9aa;font-weight:600;padding:6px 8px 6px 0;white-space:nowrap}.facts td{padding:6px 0}.simil{padding-left:18px}.simil li{margin:4px 0}"
 
 
+FLT_CSS = ".flt{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.flt label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}.flt select{min-width:170px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}.flt .fc{margin-left:auto;color:var(--muted);font-size:13px}.flt .fe{display:none;width:100%;color:var(--muted)}"
+FLT_JS = "<script>(function(){var s=document.getElementById('fst'),p=document.getElementById('fpr'),c=document.getElementById('fcount'),e=document.getElementById('fempty'),cs=[].slice.call(document.querySelectorAll('.grid .card'));function go(){var st=s.value,mx=+p.value||0,n=0;cs.forEach(function(x){var ok=(!st||x.getAttribute('data-st')===st)&&(!mx||(+x.getAttribute('data-p')>0&&+x.getAttribute('data-p')<=mx));x.style.display=ok?'':'none';if(ok)n++;});c.textContent=n+' of '+cs.length+' shown';e.style.display=n?'none':'block';}s.onchange=p.onchange=go;go();})();</script>"
+
+
+def filter_bar(rows):
+    sts = sorted({(l.get("state") or "").upper() for l in rows if (l.get("state") or "").upper() in STATES}, key=lambda x: STATES[x])
+    so = '<option value="">All states</option>' + "".join('<option value="%s">%s</option>' % (s, e(STATES[s])) for s in sts)
+    po = '<option value="">Any price</option>' + "".join('<option value="%d">Up to $%s</option>' % (v, format(v, ",")) for v in (1000, 2500, 5000, 10000, 25000, 50000))
+    return ('<style>%s</style><div class="flt" role="search" aria-label="Filter new listings"><div><label for="fst">State</label><select id="fst">%s</select></div>'
+            '<div><label for="fpr">Max price</label><select id="fpr">%s</select></div><span class="fc" id="fcount"></span>'
+            '<p class="fe" id="fempty">No new listings match. Try another state or a higher price.</p></div>' % (FLT_CSS, so, po))
+
+
 def card(l):
     url = l.get("url") or ""
     if not re.match(r"^https?://", url, re.I):
@@ -318,9 +331,9 @@ def card(l):
     loc = ", ".join(x for x in (l.get("city"), l.get("state")) if x)
     end = l.get("endDate") or ""
     rel = "noopener noreferrer sponsored" if l.get("source") == "ebay" else "noopener noreferrer"
-    return ('<li class="card"><div class="thumb">%s</div><div class="body"><h2>%s</h2>'
+    return ('<li class="card" data-st="%s" data-p="%s"><div class="thumb">%s</div><div class="body"><h2>%s</h2>'
             '<div class="price">%s</div>%s%s<a class="view" href="%s" target="_blank" rel="%s">View %s &#8599;</a></div></li>'
-            % (thumb, e(l.get("title")), p,
+            % ((l.get("state") or "").upper()[:2], int(price) if isinstance(price, (int, float)) and price > 0 else 0, thumb, e(l.get("title")), p,
                ('<div class="meta">%s</div>' % e(loc)) if loc else "",
                ('<div class="meta">Ends %s</div>' % e(end)) if end and not dealer else ('<div class="meta">For sale</div>' if dealer else ""), e(url), rel,
                "dealer listing" if l.get("source") == "dealer" else e("on " + (l.get("label") or SRC.get(l.get("source"), "source site")))))
@@ -512,7 +525,7 @@ def stats_block(rows, subject, now, place="", show_types=False, show_states=Fals
             % (e(subject.capitalize()), e(" ".join(sent)), tiles_html, extra))
 
 
-def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None, theme=None, compact=False, after=""):
+def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None, theme=None, compact=False, after="", flt="", noads=False):
     extra_links = list(extra_links) + GUIDE_LINKS
     cards = "".join(card(l) for l in rows[:MAX_CARDS])
     if cards:
@@ -566,7 +579,12 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
     if body_html is not None:
         doc = doc.replace('<section class="links">', ad_banner() + '<section class="links">', 1).replace("</style>", AD_CSS + "</style>", 1)
     else:
-        doc = re.sub(r'<div class="ad ad-(?:top|bottom)"[^>]*>Ad space</div>', lambda m: ad_banner(), doc).replace("</style>", AD_CSS + "</style>", 1)
+        doc = re.sub(r'<div class="ad ad-(?:top|bottom)"[^>]*>Ad space</div>', (lambda m: "") if noads else (lambda m: ad_banner()), doc).replace("</style>", AD_CSS + "</style>", 1)
+        if noads:
+            doc = re.sub(r'<!-- AD SPACE:[^>]*-->', "", doc)
+    if flt:
+        doc = doc.replace('<ul class="grid">', flt + '<ul class="grid">', 1)
+        doc = doc.replace('</body>', FLT_JS + '</body>', 1)
     if body_html is not None:  # parts page: no ad placeholders, and the banner carries the page's h1
         doc = doc.replace("<h1>%s</h1>" % e(h1), "", 1)
         doc = re.sub(r'<!-- AD SPACE:[^>]*-->\s*<div class="ad [^"]*"[^>]*>Ad space</div>', "", doc)
@@ -855,7 +873,7 @@ def main():
          "%d auction and for-sale listings added in the last 7 days: vehicles, boats, outboards, trailers and more. Updated hourly." % len(fresh),
          "New Listings This Week", ["Auctions and sales added to Deal1Cars in the last 7 days, newest first. Each button opens the original listing.",
                                     "This page updates every hour, so check back often for fresh deals."],
-         fresh, len(fresh), "", updated, type_links + [("/", "All auctions")], nw_path, len(fresh) < 5, nw_stats)
+         fresh, len(fresh), "", updated, type_links + [("/", "All auctions")], nw_path, len(fresh) < 5, nw_stats, None, None, False, "", filter_bar(fresh) if fresh else "", True)
     if len(fresh) >= 5:
         written.append(nw_path)
 
