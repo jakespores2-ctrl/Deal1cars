@@ -113,13 +113,13 @@ textarea{min-height:120px;resize:vertical}
       <input id="fCity" type="text" maxlength="60" placeholder="Austin" required>
       <label for="fDesc">Description</label>
       <textarea id="fDesc" maxlength="2000" placeholder="Condition, features, reason for selling, anything a buyer should know." required></textarea>
-      <label for="fPhotos">Photos (up to 4)</label>
+      <label for="fPhotos">Photos (at least 2, up to 4)</label>
       <input id="fPhotos" type="file" accept="image/*" multiple>
       <div class="prev" id="prev"></div>
       <label for="fEmail">Your email (private, never shown on the site)</label>
       <input id="fEmail" type="email" maxlength="120" placeholder="you@example.com" required>
       <p class="muted">Buyers use a "Message seller" form on your listing. We email you their message and you reply straight to them. Your email is never displayed. Replying shares your email address with that buyer.</p>
-      <p class="muted"><b>Check your spam or junk folder.</b> Messages from Deal1Cars can land there at first. Mark them \u201cNot spam\u201d so you never miss a buyer.</p>
+      <p class="muted"><b>Check your spam folder.</b> Our emails can land in spam at first. If you find one there, click &ldquo;Not spam&rdquo; so future buyer messages reach your inbox.</p>
       <div class="vetnote" style="font-size:13px;line-height:1.5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,140,150,.35)"><b>How we vet seller posts.</b> Every listing is reviewed by a person before it appears. We check for a clear description, real photos, a valid email for buyer messages, and anything that looks like a scam, stolen goods or something not allowed. Listings that fail are not published. We cannot verify items or sellers, so buyers are told to check everything themselves. Anyone can report a listing, and we remove reported listings that break the rules.</div>
       <label class="chk"><input type="checkbox" id="fTerms"> <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a>. I own what I am selling, the details and photos are accurate, and Deal1Cars is not part of the sale.</span></label>
       <label class="chk"><input type="checkbox" id="fAdult"> <span>I am 18 years old or older.</span></label>
@@ -288,6 +288,7 @@ textarea{min-height:120px;resize:vertical}
     if(!tsForm.token){ say("formMsg","Please complete the bot check above."); return; }
     if(!$("fTerms").checked||!$("fAdult").checked){ say("formMsg","Please agree to the terms and confirm you are 18 or older."); return; }
     if($("fTitle").value.trim().length<5||$("fDesc").value.trim().length<10){ say("formMsg","Please add a longer title and description."); return; }
+    if(files.length<2){ say("formMsg","Please add at least 2 photos. Listings with photos get far more interest."); return; }
     busy=true; $("submitBtn").disabled=true; say("formMsg","Uploading\u2026","ok");
     Promise.all(files.map(function(f){ return shrink(f.file).then(upload); })).then(function(urls){
       return callApi({ action:"create_listing", token:tsForm.token, website:"", code:code, category:$("fCat").value, title:$("fTitle").value, price:Number($("fPrice").value),
@@ -295,7 +296,7 @@ textarea{min-height:120px;resize:vertical}
     }).then(function(){
       $("vForm").reset(); files.forEach(function(f){URL.revokeObjectURL(f.url);}); files=[]; drawPrev();
       $("vForm").hidden=true; $("showForm").hidden=false;
-      say("dashMsg","Thanks! Your listing was submitted. Approval takes 1\u20132 days, and it will show here as live once it is approved. Buyer messages arrive by email, so check your spam folder and mark Deal1Cars emails \u201cNot spam.\u201d","ok"); loadMine(); window.scrollTo(0,0);
+      say("dashMsg","Thanks! Your listing was submitted. Approval takes 1\u20132 days, and it will show here as live once it is approved. Buyer messages arrive by email. If one lands in your spam folder, click Not spam.","ok"); loadMine(); window.scrollTo(0,0);
     }).catch(function(e){ say("formMsg",e.message); }).then(function(){ tsForm.reset(); busy=false; $("submitBtn").disabled=false; });
   };
 

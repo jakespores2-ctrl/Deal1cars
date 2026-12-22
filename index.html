@@ -412,7 +412,7 @@ html, body { background: var(--bg); color: var(--fg); }
     <div id="mdone" hidden>
       <h2 style="color:var(--accent)">&#10003; Message sent</h2>
       <p>The seller will get your message by email and can reply to you directly. We never show your email on the site.</p>
-      <p class="sub"><b>Watch your inbox and your spam or junk folder.</b> The seller\u2019s reply can land there. If it does, mark it \u201cNot spam.\u201d</p>
+      <p class="sub"><b>Watch your inbox and your spam or junk folder.</b> The seller\u2019s reply can land there. If you find it there, click Not spam.</p>
       <p class="sub">Reminder: never pay in advance, and meet in a public place.</p>
       <div class="mrow"><button type="button" class="no" id="mclose">Close</button></div>
     </div>
@@ -745,9 +745,26 @@ function d1fz(q, hay, o) {
     });
   }
 
+  // "Ending soon" only shows items we are sure are a car, truck, trailer or airplane.
+  // A listing must be in one of those categories, have a title that clearly names the vehicle, and have no parts, toy, paper or accessory words.
+  var SURE_MAKES = "ford chevrolet chevy dodge jeep toyota honda nissan gmc ram chrysler buick cadillac lincoln hyundai kia subaru mazda volkswagen vw bmw mercedes volvo audi lexus acura infiniti mitsubishi pontiac saturn mercury oldsmobile tesla international freightliner kenworth peterbilt mack isuzu hino land rover porsche mini fiat genesis";
+  var SURE_BODY = "sedan suv pickup truck van minivan coupe wagon crossover hatchback convertible bus ambulance cutaway";
+  var SURE_AIR = "aircraft airplane helicopter cessna piper beechcraft mooney cirrus bonanza gyrocopter ultralight";
+  function wordRe(s) { return new RegExp("\\b(?:" + s.split(" ").join("|") + ")\\b", "i"); }
+  var SURE_VEH = wordRe(SURE_MAKES + " " + SURE_BODY), SURE_AIRRE = wordRe(SURE_AIR), SURE_TRL = /\btrailers?\b/i;
+  var NOT_SURE = new RegExp("\\b(?:parts?|tires?|tyres?|wheels?|rims?|engines?|transmissions?|batter(?:y|ies)|seats?|doors?|hoods?|fenders?|bumpers?|grilles?|mirrors?|radios?|stereos?|speakers?|lights?|headlights?|taillights?|emblems?|badges?|signs?|posters?|manuals?|books?|brochures?|literature|toys?|scale|die-?cast|diecast|miniatures?|replicas?|rc|kits?|decals?|stickers?|keys?|fobs?|covers?|mats?|hitch(?:es)?|racks?|carriers?|propellers?|props?|avionics|instruments?|gauges?|headsets?|yokes?|cowlings?|gliders?|drones?|simulators?|salvage|scrap|wrecked|frame only|title only|for parts)\\b", "i");
+  function sureVehicle(l) {
+    var c = l.category, t = String(l.title || "");
+    if (c !== "vehicle" && c !== "trailer" && c !== "aircraft") return false;
+    if (NOT_SURE.test(t)) return false;
+    if (c === "trailer") return SURE_TRL.test(t);
+    if (c === "aircraft") return SURE_AIRRE.test(t);
+    return SURE_VEH.test(t);  // vehicle
+  }
+
   function drawFeatured() {
     var now = Date.now();
-    var live = all.filter(function (l) { var d = endDate(l); return l.source !== "dealer" && !l.fixed && safeUrl(l.url) && (!d || d.getTime() > now); });
+    var live = all.filter(function (l) { var d = endDate(l); return l.source !== "dealer" && !l.fixed && safeUrl(l.url) && sureVehicle(l) && (!d || d.getTime() > now); });
     live.sort(function (a, b) { var da = endDate(a), db = endDate(b); return (da ? da.getTime() : 9e15) - (db ? db.getTime() : 9e15); });
     var withImg = live.filter(function (l) { return safeUrl(l.image); });
     var pool = withImg, pick = [];  // home page rows only show listings that have a photo
