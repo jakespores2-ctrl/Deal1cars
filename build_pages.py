@@ -677,11 +677,42 @@ PARTS_JS = """
 var $=function(i){return document.getElementById(i)},cards=[].slice.call(document.querySelectorAll('.psec .card')),secs=[].slice.call(document.querySelectorAll('.psec')),cat='',PAGE=48;
 var q=$('pq'),mx=$('pmax'),ty=$('ptype'),so=$('psort'),cnt=$('pcount'),none=$('pnone');
 function num(v){var n=parseFloat(v);return isNaN(n)?null:n}
+function d1fz(q, hay, o) {
+  var AL = { chevy: "chevrolet", chev: "chevrolet", vw: "volkswagen", merc: "mercury", benz: "mercedes", yami: "yamaha", jetski: "jet ski", fourwheeler: "atv" };
+  if (!o._tk) { var h = String(hay).toLowerCase(); o._h = h; o._c = h.replace(/[^a-z0-9]/g, ""); o._tk = h.split(/[^a-z0-9]+/).filter(Boolean); }
+  function lev(a, b) {
+    var m = a.length, n = b.length, p = [], i, j, c;
+    for (j = 0; j <= n; j++) p[j] = j;
+    for (i = 1; i <= m; i++) { var prev = p[0]; p[0] = i; for (j = 1; j <= n; j++) { var t = p[j]; c = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, prev + c); prev = t; } }
+    return p[n];
+  }
+  function close(w, t) {
+    if (t.length < 3 || /^\\d+$/.test(w)) return false;
+    var stem = w.slice(0, Math.max(4, w.length - 1));
+    if (t.indexOf(stem) === 0) return true;
+    if (Math.abs(w.length - t.length) > 2) return false;
+    if (w.length < 4 && w.charAt(0) !== t.charAt(0)) return false;
+    return lev(w, t) <= (w.length >= 8 ? 2 : 1);
+  }
+  var words = String(q).toLowerCase().split(/\\s+/).filter(Boolean);
+  for (var k = 0; k < words.length; k++) {
+    var w = words[k].replace(/[^a-z0-9]/g, "");
+    if (!w) continue;
+    if (AL[w]) w = AL[w].replace(/\\s+/g, "");
+    var alt = w.length > 4 ? w.replace(/(es|s)$/, "") : w;
+    if (o._h.indexOf(w) > -1 || o._c.indexOf(w) > -1 || o._c.indexOf(alt) > -1) continue;
+    if (w.length < 3) return false;
+    var hit = false;
+    for (var i = 0; i < o._tk.length && !hit; i++) hit = close(w, o._tk[i]) || (alt !== w && close(alt, o._tk[i]));
+    if (!hit) return false;
+  }
+  return true;
+}
 function apply(){
  var qq=q.value.trim().toLowerCase(),m=num(mx.value),t=ty.value,shown=0;
  cards.forEach(function(c){var ok=true,d=c.dataset;
   if(cat&&d.kind!==cat)ok=false;
-  if(ok&&qq&&d.t.indexOf(qq)<0)ok=false;
+  if(ok&&qq&&!d1fz(qq,d.t,c))ok=false;
   if(ok&&m!==null){var p=num(d.price);if(p===null||p>m)ok=false}
   if(ok&&t&&d.type!==t)ok=false;
   c._ok=ok;if(ok)shown++});
