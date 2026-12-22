@@ -417,6 +417,9 @@ EBAY_BOAT_CATEGORY = os.environ.get("EBAY_BOAT_CATEGORY", "26429")  # eBay Motor
 EBAY_BOAT_PAGES = int(os.environ.get("EBAY_BOAT_PAGES", "6"))
 OUTBOARD_BRANDS = [b.strip() for b in os.environ.get("EBAY_OUTBOARD_BRANDS", "Yamaha,Mercury,Suzuki,Honda,Evinrude,Johnson,Tohatsu,Mariner").split(",") if b.strip()]
 OUTBOARD_BRAND_PAGES = int(os.environ.get("EBAY_OUTBOARD_BRAND_PAGES", "1"))  # pages per brand and buying type
+EBAY_TRUCK_PAGES = int(os.environ.get("EBAY_TRUCK_PAGES", "2"))  # extra "truck" searches, pages of 50 for auctions and for Buy It Now
+OUTBOARD_TOP_BRANDS = [b.strip() for b in os.environ.get("EBAY_OUTBOARD_TOP_BRANDS", "Yamaha,Mercury,Suzuki,Honda").split(",") if b.strip()]
+OUTBOARD_TOP_PAGES = int(os.environ.get("EBAY_OUTBOARD_TOP_PAGES", "2"))  # pages for the biggest outboard brands
 EBAY_OTHER_PAGES = int(os.environ.get("EBAY_OTHER_PAGES", "3"))  # outboards, RVs, motorcycles, trailers, jet skis
 
 
@@ -473,8 +476,13 @@ def fetch_ebay(client_id, secret, campaign):
     ]
     # Brand searches pull in outboards the general search misses (the API returns at most 50 per page for each search).
     for brand in OUTBOARD_BRANDS:
-        passes.append(("%s outboard auctions" % brand, {"q": brand + " outboard motor"}, "AUCTION", "endingSoonest", False, "outboard", OUTBOARD_BRAND_PAGES, False))
-        passes.append(("%s outboards for sale" % brand, {"q": brand + " outboard motor"}, "FIXED_PRICE", "newlyListed", True, "outboard", OUTBOARD_BRAND_PAGES, False))
+        bp = OUTBOARD_TOP_PAGES if brand in OUTBOARD_TOP_BRANDS else OUTBOARD_BRAND_PAGES
+        passes.append(("%s outboard auctions" % brand, {"q": brand + " outboard motor"}, "AUCTION", "endingSoonest", False, "outboard", bp, False))
+        passes.append(("%s outboards for sale" % brand, {"q": brand + " outboard motor"}, "FIXED_PRICE", "newlyListed", True, "outboard", bp, False))
+    # More trucks: the general Cars & Trucks search is mixed, so add a search that asks for trucks.
+    if EBAY_TRUCK_PAGES > 0:
+        passes.append(("truck auctions", {"category_ids": "6001", "q": "truck"}, "AUCTION", "endingSoonest", False, None, EBAY_TRUCK_PAGES, False))
+        passes.append(("trucks for sale", {"category_ids": "6001", "q": "truck"}, "FIXED_PRICE", "newlyListed", True, None, EBAY_TRUCK_PAGES, False))
     cats = resolve_ebay_categories({"Authorization": "Bearer " + token, "Accept": "application/json"})
     for key, label, hint in (("rv", "RV", "rv"), ("motorcycle", "motorcycle", "motorcycle"), ("pwc", "personal watercraft", "pwc"),
                              ("powersports", "powersports", "motorcycle"), ("trailer", "trailer", "trailer"), ("aircraft", "aircraft", "aircraft")):
