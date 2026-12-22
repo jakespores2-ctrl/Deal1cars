@@ -4,5 +4,5 @@ window.D1C_SB = {
   key: "sb_publishable_3GFcPOFTVvqTn-FI_-I5Nw_ocMUwn88",
   api: "https://hjfiudfbruwknvtzdvza.supabase.co/functions/v1/d1c-api",
   // Cloudflare Turnstile SITE key (public). Replace the text below with your own site key.
-  turnstile: "REPLACE_WITH_TURNSTILE_SITE_KEY"
+  turnstile: "0x4AAAAAAG8p4-f587bKK3bf"
 };
