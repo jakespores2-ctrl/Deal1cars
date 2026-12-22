@@ -63,9 +63,10 @@ textarea{min-height:120px;resize:vertical}
     <div class="card">
       <h2 id="newHead">New Seller? Post a listing today!</h2>
       <p class="muted">Posting is Free! We will give you a private code to sign in!</p>
-      <div class="vetnote" style="font-size:13px;line-height:1.5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,140,150,.35)"><b>How we vet seller posts.</b> Every listing is reviewed by a person before it appears. We check for a clear description, real photos, a way to reach you, and anything that looks like a scam, stolen goods or something not allowed. Listings that fail are not published. We cannot verify items or sellers, so buyers are told to check everything themselves. Anyone can report a listing, and we remove reported listings that break the rules.</div>
+      <div class="vetnote" style="font-size:13px;line-height:1.5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,140,150,.35)"><b>How we vet seller posts.</b> Every listing is reviewed by a person before it appears. We check for a clear description, real photos, a valid email for buyer messages, and anything that looks like a scam, stolen goods or something not allowed. Listings that fail are not published. We cannot verify items or sellers, so buyers are told to check everything themselves. Anyone can report a listing, and we remove reported listings that break the rules.</div>
       <label class="chk"><input type="checkbox" id="nsTerms"> <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a>, including the seller rules.</span></label>
       <label class="chk"><input type="checkbox" id="nsAdult"> <span>I am 18 years old or older.</span></label>
+      <div id="newTs" style="margin:10px 0"></div>
       <div id="newMsg"></div>
       <button class="btn gold" id="newBtn">Create my seller code</button>
       <p class="muted" id="haveCode" hidden style="margin:16px 0 0">Already have a code? <a href="seller.html" style="color:var(--accent)">Log in</a></p>
@@ -115,14 +116,13 @@ textarea{min-height:120px;resize:vertical}
       <label for="fPhotos">Photos (up to 4)</label>
       <input id="fPhotos" type="file" accept="image/*" multiple>
       <div class="prev" id="prev"></div>
-      <div class="row2">
-        <div><label for="fPhone">Phone</label><input id="fPhone" type="tel" maxlength="30" placeholder="(555) 555-5555"></div>
-        <div><label for="fEmail">Email</label><input id="fEmail" type="email" maxlength="120" placeholder="you@example.com"></div>
-      </div>
-      <p class="muted">Give a phone or an email, or both. Buyers will see it on your listing.</p>
-      <div class="vetnote" style="font-size:13px;line-height:1.5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,140,150,.35)"><b>How we vet seller posts.</b> Every listing is reviewed by a person before it appears. We check for a clear description, real photos, a way to reach you, and anything that looks like a scam, stolen goods or something not allowed. Listings that fail are not published. We cannot verify items or sellers, so buyers are told to check everything themselves. Anyone can report a listing, and we remove reported listings that break the rules.</div>
+      <label for="fEmail">Your email (private, never shown on the site)</label>
+      <input id="fEmail" type="email" maxlength="120" placeholder="you@example.com" required>
+      <p class="muted">Buyers use a "Message seller" form on your listing. We email you their message and you reply straight to them. Your email is never displayed. Replying shares your email address with that buyer.</p>
+      <div class="vetnote" style="font-size:13px;line-height:1.5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,140,150,.35)"><b>How we vet seller posts.</b> Every listing is reviewed by a person before it appears. We check for a clear description, real photos, a valid email for buyer messages, and anything that looks like a scam, stolen goods or something not allowed. Listings that fail are not published. We cannot verify items or sellers, so buyers are told to check everything themselves. Anyone can report a listing, and we remove reported listings that break the rules.</div>
       <label class="chk"><input type="checkbox" id="fTerms"> <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a>. I own what I am selling, the details and photos are accurate, and Deal1Cars is not part of the sale.</span></label>
       <label class="chk"><input type="checkbox" id="fAdult"> <span>I am 18 years old or older.</span></label>
+      <div id="formTs" style="margin:10px 0"></div>
       <div id="formMsg"></div>
       <button class="btn gold" id="submitBtn" type="submit">Publish listing</button>
       <button class="btn ghost" id="cancelForm" type="button">Cancel</button>
@@ -135,6 +135,36 @@ textarea{min-height:120px;resize:vertical}
 <script src="/sb-config.js"></script>
 <script>
 (function(){
+  // --- Cloudflare Turnstile (bot check) and the Deal1Cars API ---
+  function tsReady() { var C = window.D1C_SB || {}; return !!(C.api && C.turnstile && !/^REPLACE/.test(C.turnstile)); }
+  var tsLoading = null;
+  function tsLoad() {
+    if (window.turnstile) return Promise.resolve();
+    if (tsLoading) return tsLoading;
+    tsLoading = new Promise(function (res, rej) {
+      var s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+      s.onload = function () { res(); }; s.onerror = function () { tsLoading = null; rej(new Error("The bot check could not load. Please check your connection and reload the page.")); };
+      document.head.appendChild(s);
+    });
+    return tsLoading;
+  }
+  function tsMount(box) {
+    var w = { id: null, token: "", reset: function () { w.token = ""; if (w.id !== null && window.turnstile) { try { turnstile.reset(w.id); } catch (e) {} } } };
+    if (!tsReady()) return w;
+    tsLoad().then(function () {
+      if (w.id !== null) return;
+      w.id = turnstile.render(box, { sitekey: window.D1C_SB.turnstile, theme: "dark",
+        callback: function (t) { w.token = t; }, "expired-callback": function () { w.token = ""; }, "error-callback": function () { w.token = ""; } });
+    }).catch(function () {});
+    return w;
+  }
+  function callApi(body) {
+    var C = window.D1C_SB;
+    return fetch(C.api, { method: "POST", headers: { "Content-Type": "application/json", "apikey": C.key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again."); return j; }); });
+  }
+
   var C = window.D1C_SB, $ = function(id){return document.getElementById(id);};
   var MAXPHOTOS = 4, files = [], code = "", busy = false;
   var STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
@@ -162,6 +192,7 @@ textarea{min-height:120px;resize:vertical}
       code=c; store(c, keep); show("vDash"); loadMine();
     });
   }
+  var tsNew=tsMount($("newTs")), tsForm=tsMount($("formTs"));
   $("loginBtn").onclick=function(){
     var c=pretty($("code").value); if(normalize(c).length!==16){ say("loginMsg","Your code has 16 letters and numbers, like XXXX-XXXX-XXXX-XXXX."); return; }
     $("loginBtn").disabled=true; say("loginMsg","");
@@ -171,9 +202,11 @@ textarea{min-height:120px;resize:vertical}
   $("newBtn").onclick=function(){
     if(!$("nsTerms").checked||!$("nsAdult").checked){ say("newMsg","Please agree to the terms and confirm you are 18 or older."); return; }
     $("newBtn").disabled=true; say("newMsg","");
-    rpc("create_seller",{p_terms:true,p_adult:true}).then(function(c){
-      code=c; $("newCode").textContent=c; show("vCode");
-    }).catch(function(e){ say("newMsg",e.message); }).then(function(){ $("newBtn").disabled=false; });
+    if(!tsReady()){ say("newMsg","Sign-up is not available yet. Please check back soon."); $("newBtn").disabled=false; return; }
+    if(!tsNew.token){ say("newMsg","Please complete the bot check above."); $("newBtn").disabled=false; return; }
+    callApi({action:"create_seller",token:tsNew.token,terms:true,adult:true,website:""}).then(function(j){
+      var c=j.code; code=c; $("newCode").textContent=c; show("vCode");
+    }).catch(function(e){ say("newMsg",e.message); }).then(function(){ tsNew.reset(); $("newBtn").disabled=false; });
   };
   $("copyCode").onclick=function(){ try{ navigator.clipboard.writeText($("newCode").textContent).then(function(){ $("copyCode").textContent="Copied"; },function(){}); }catch(e){} };
   $("savedIt").onchange=function(){ $("codeNext").disabled=!$("savedIt").checked; };
@@ -248,19 +281,21 @@ textarea{min-height:120px;resize:vertical}
 
   $("vForm").onsubmit=function(ev){
     ev.preventDefault(); if(busy) return;
-    var phone=$("fPhone").value.trim(), email=$("fEmail").value.trim();
-    if(!phone&&!email){ say("formMsg","Please give a phone number or an email so buyers can reach you."); return; }
+    var email=$("fEmail").value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ say("formMsg","Please enter a valid email. It stays private and is used to forward buyer messages."); return; }
+    if(!tsReady()){ say("formMsg","Posting is not available yet. Please check back soon."); return; }
+    if(!tsForm.token){ say("formMsg","Please complete the bot check above."); return; }
     if(!$("fTerms").checked||!$("fAdult").checked){ say("formMsg","Please agree to the terms and confirm you are 18 or older."); return; }
     if($("fTitle").value.trim().length<5||$("fDesc").value.trim().length<10){ say("formMsg","Please add a longer title and description."); return; }
     busy=true; $("submitBtn").disabled=true; say("formMsg","Uploading\u2026","ok");
     Promise.all(files.map(function(f){ return shrink(f.file).then(upload); })).then(function(urls){
-      return rpc("create_listing",{ p_code:code, p_category:$("fCat").value, p_title:$("fTitle").value, p_price:Number($("fPrice").value),
-        p_description:$("fDesc").value, p_city:$("fCity").value, p_state:$("fState").value, p_phone:phone||null, p_email:email||null, p_photos:urls });
+      return callApi({ action:"create_listing", token:tsForm.token, website:"", code:code, category:$("fCat").value, title:$("fTitle").value, price:Number($("fPrice").value),
+        description:$("fDesc").value, city:$("fCity").value, state:$("fState").value, contact_email:email, photos:urls });
     }).then(function(){
       $("vForm").reset(); files.forEach(function(f){URL.revokeObjectURL(f.url);}); files=[]; drawPrev();
       $("vForm").hidden=true; $("showForm").hidden=false;
       say("dashMsg","Thanks! Your listing was submitted. Approval takes 1\u20132 days, and it will show here as live once it is approved.","ok"); loadMine(); window.scrollTo(0,0);
-    }).catch(function(e){ say("formMsg",e.message); }).then(function(){ busy=false; $("submitBtn").disabled=false; });
+    }).catch(function(e){ say("formMsg",e.message); }).then(function(){ tsForm.reset(); busy=false; $("submitBtn").disabled=false; });
   };
 
   // start

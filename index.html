@@ -193,6 +193,27 @@ dialog.detail::backdrop { background: rgba(0,0,0,.6); }
 .dgo { display: block; text-align: center; padding: 13px; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font-weight: 600; text-decoration: none; }
 .dgo:hover { filter: brightness(1.1); }
 .dnote { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+dialog.msgd { width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--fg); overflow: auto; }
+dialog.msgd::backdrop { background: rgba(0,0,0,.6); }
+.msgd form { padding: 18px; }
+.msgd h2 { margin: 0 0 2px; font-size: 20px; }
+.msgd .sub { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+.msgd label.f { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+.msgd input[type=text], .msgd input[type=email], .msgd textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font: inherit; padding: 10px; }
+.msgd textarea { height: 96px; resize: vertical; }
+.msgd .legal { font-size: 12.5px; line-height: 1.45; border: 1px solid rgba(242,176,74,.5); background: rgba(242,176,74,.08); border-radius: 10px; padding: 10px 12px; margin: 12px 0; }
+.msgd .chk { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; margin: 10px 0; line-height: 1.4; }
+.msgd .chk input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.msgd .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.msgd .mrow { display: flex; gap: 10px; margin-top: 12px; }
+.msgd .mrow button { flex: 1; padding: 13px; border: 0; border-radius: 12px; font: 700 16px inherit; cursor: pointer; }
+.msgd .go { background: var(--accent); color: var(--accent-fg); }
+.msgd .go[disabled] { opacity: .5; cursor: default; }
+.msgd .no { background: var(--bg); color: var(--fg); border: 1px solid var(--line) !important; }
+.msgd .mmsg { font-size: 13.5px; margin: 8px 0 0; }
+.msgd .mmsg.err { color: #ff8f7a; } .msgd .mmsg.ok { color: var(--accent); }
+.dmsg { border: 0; width: 100%; cursor: pointer; font: 700 16px inherit; margin: 0 0 6px; }
+
 
 .merry { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 5vw, 46px); line-height: 1.1; letter-spacing: .01em; margin: 0 0 10px; }
 .merry .mt { color: #ffd76a; background: linear-gradient(100deg, #ffd76a 0%, #fff4c6 35%, #f2b04a 65%, #ffd76a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 5px rgba(0,0,0,.35)); }
@@ -371,6 +392,31 @@ html, body { background: var(--bg); color: var(--fg); }
     </div>
   </div>
 </dialog>
+<dialog class="msgd" id="msgdlg" aria-labelledby="mtitle">
+  <form id="mform" autocomplete="off" novalidate>
+    <h2 id="mtitle">Message the seller</h2>
+    <p class="sub" id="msub"></p>
+    <div id="mbody">
+      <label class="f" for="mname">Your name</label><input id="mname" type="text" maxlength="60" autocomplete="name">
+      <label class="f" for="memail">Your email (the seller replies here)</label><input id="memail" type="email" maxlength="120" autocomplete="email">
+      <label class="f" for="mtext">Message</label><textarea id="mtext" maxlength="1000" placeholder="Hi, is this still available?"></textarea>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input id="mweb" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <div class="legal"><b>Please read.</b> Deal1Cars is only a place where sellers post listings. We are not the buyer or seller and are not part of any sale. We do not inspect items, verify sellers or buyers, handle payments or hold money. Deal1Cars and its owner are not responsible or liable for any listing, message, sale, meeting, payment, loss, injury or dispute. Never pay in advance, and meet in a public place.</div>
+      <label class="chk"><input type="checkbox" id="m18"><span>I am 18 or older.</span></label>
+      <label class="chk"><input type="checkbox" id="mterms"><span>I agree to the <a href="/terms.html" target="_blank" rel="noopener" style="color:var(--accent)">Terms</a> and <a href="/privacy-policy.html" target="_blank" rel="noopener" style="color:var(--accent)">Privacy Policy</a>, and I understand that Deal1Cars and its owner are not responsible for anything that happens between me and a seller.</span></label>
+      <div id="mts" style="margin:10px 0"></div>
+      <div class="mmsg" id="mmsg" role="status" aria-live="polite"></div>
+      <div class="mrow"><button type="button" class="no" id="mcancel">Cancel</button><button type="submit" class="go" id="msend">Send message</button></div>
+      <p class="sub" style="text-align:center;margin-top:10px">Your email is shared only with this seller, and your reply goes straight to you.</p>
+    </div>
+    <div id="mdone" hidden>
+      <h2 style="color:var(--accent)">&#10003; Message sent</h2>
+      <p>The seller will get your message by email and can reply to you directly. We never show your email on the site.</p>
+      <p class="sub">Reminder: never pay in advance, and meet in a public place.</p>
+      <div class="mrow"><button type="button" class="no" id="mclose">Close</button></div>
+    </div>
+  </form>
+</dialog>
 <script src="/sb-config.js"></script>
 <script>
 (function () {
@@ -514,6 +560,67 @@ function d1fz(q, hay, o) {
 
   // Full-screen detail view. Uses only what is already in listings.json.
   var detail = document.getElementById("detail"), detailOpen = false;
+
+  // --- Cloudflare Turnstile (bot check) and the Deal1Cars API ---
+  function tsReady() { var C = window.D1C_SB || {}; return !!(C.api && C.turnstile && !/^REPLACE/.test(C.turnstile)); }
+  var tsLoading = null;
+  function tsLoad() {
+    if (window.turnstile) return Promise.resolve();
+    if (tsLoading) return tsLoading;
+    tsLoading = new Promise(function (res, rej) {
+      var s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+      s.onload = function () { res(); }; s.onerror = function () { tsLoading = null; rej(new Error("The bot check could not load. Please check your connection and reload the page.")); };
+      document.head.appendChild(s);
+    });
+    return tsLoading;
+  }
+  function tsMount(box) {
+    var w = { id: null, token: "", reset: function () { w.token = ""; if (w.id !== null && window.turnstile) { try { turnstile.reset(w.id); } catch (e) {} } } };
+    if (!tsReady()) return w;
+    tsLoad().then(function () {
+      if (w.id !== null) return;
+      w.id = turnstile.render(box, { sitekey: window.D1C_SB.turnstile, theme: "dark",
+        callback: function (t) { w.token = t; }, "expired-callback": function () { w.token = ""; }, "error-callback": function () { w.token = ""; } });
+    }).catch(function () {});
+    return w;
+  }
+  function callApi(body) {
+    var C = window.D1C_SB;
+    return fetch(C.api, { method: "POST", headers: { "Content-Type": "application/json", "apikey": C.key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again."); return j; }); });
+  }
+
+  // --- private message to a seller ---
+  var mdlg = document.getElementById("msgdlg"), mT0 = 0, mL = null, mTs = null, mBusy = false;
+  function mSay(t, k) { var m = $("mmsg"); m.textContent = t || ""; m.className = "mmsg " + (k || "err"); }
+  function openMsg(l) {
+    mL = l; mT0 = Date.now(); mBusy = false;
+    $("msub").textContent = (l.title || "") + (l.city ? " \u00b7 " + l.city + ", " + l.state : "");
+    $("mbody").hidden = false; $("mdone").hidden = true; $("mtitle").textContent = "Message the seller";
+    ["mname", "memail", "mtext", "mweb"].forEach(function (i) { $(i).value = ""; }); $("m18").checked = false; $("mterms").checked = false;
+    $("msend").disabled = false; mSay("");
+    if (!tsReady()) { mSay("Messaging is not available yet. Please check back soon."); $("msend").disabled = true; }
+    else if (!mTs) mTs = tsMount($("mts")); else mTs.reset();
+    mdlg.showModal();
+  }
+  $("mcancel").onclick = $("mclose").onclick = function () { mdlg.close(); };
+  $("mform").onsubmit = function (ev) {
+    ev.preventDefault(); if (mBusy || !mL) return;
+    var name = $("mname").value.trim(), email = $("memail").value.trim(), text = $("mtext").value.trim();
+    if (name.length < 2) return mSay("Please enter your name.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return mSay("Please enter a valid email so the seller can reply.");
+    if (text.length < 10) return mSay("Please write a longer message.");
+    if (!$("m18").checked) return mSay("Please confirm that you are 18 or older.");
+    if (!$("mterms").checked) return mSay("Please agree to the Terms and Privacy Policy.");
+    if (!mTs || !mTs.token) return mSay("Please complete the bot check.");
+    mBusy = true; $("msend").disabled = true; mSay("Sending\u2026", "ok");
+    callApi({ action: "message", token: mTs.token, listing_id: mL.sid, name: name, email: email, message: text, terms: true, adult: true,
+              elapsed: Date.now() - mT0, website: $("mweb").value }).then(function () {
+      $("mbody").hidden = true; $("mdone").hidden = false; $("mtitle").textContent = "Message the seller";
+    }).catch(function (e) { mSay(e.message); $("msend").disabled = false; if (mTs) mTs.reset(); }).then(function () { mBusy = false; });
+  };
+
   function row(dl, k, v) { if (v == null || v === "") return; dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", null, String(v))); }
   function openDetail(l) {
     var fixedSale = l.source === "dealer" || l.source === "seller" || !!l.fixed, u = safeUrl(l.url), img = safeUrl(l.image);
@@ -553,11 +660,15 @@ function d1fz(q, hay, o) {
     row(dl, "Seller", l.seller);
     if (l.source !== "seller") row(dl, "Source", SRC[l.source] || l.source);
     if (l.source === "seller") {
-      if (l.phone) { dl.appendChild(el("dt", null, "Phone")); var dd1 = el("dd", "dcontact"); var a1 = el("a", null, l.phone); a1.href = "tel:" + l.phone.replace(/[^0-9+]/g, ""); dd1.appendChild(a1); dl.appendChild(dd1); }
-      if (l.email) { dl.appendChild(el("dt", null, "Email")); var dd2 = el("dd", "dcontact"); var a2 = el("a", null, l.email); a2.href = "mailto:" + l.email; dd2.appendChild(a2); dl.appendChild(dd2); }
     }
     info.appendChild(dl);
     if (l.desc) info.appendChild(el("p", "ddesc", l.desc));
+    if (l.source === "seller" && l.sid) {
+      var mb = el("button", "dgo dmsg", "\u2709 Message seller"); mb.type = "button";
+      mb.onclick = function () { openMsg(l); };
+      info.appendChild(mb);
+      info.appendChild(el("p", "dnote", "The seller\u2019s email is kept private. Messages are sent through Deal1Cars."));
+    }
     if (u) {
       var a = el("a", "dgo", (l.source === "dealer" ? "View dealer listing" : "View on " + (SRC[l.source] || "source site")) + " \u2197");
       a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer" + (l.source === "ebay" ? " sponsored" : ""); info.appendChild(a);
@@ -787,14 +898,14 @@ function d1fz(q, hay, o) {
   function loadSeller() {
     var C = window.D1C_SB; if (!C || !C.url) return Promise.resolve([]);
     var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
-    return fetch(C.url + "/rest/v1/listings?select=id,category,title,price,description,city,state,phone,email,photos,approved_at&order=approved_at.desc&limit=200",
+    return fetch(C.url + "/rest/v1/listings?select=id,category,title,price,description,city,state,photos,approved_at&order=approved_at.desc&limit=200",
       { headers: { apikey: C.key }, signal: ctl ? ctl.signal : undefined })
       .then(function (r) { clearTimeout(t); return r.ok ? r.json() : []; })
       .then(function (rows) {
         return (Array.isArray(rows) ? rows : []).map(function (r) {
           var ph = Array.isArray(r.photos) ? r.photos.filter(function (u) { return /^https:\/\//.test(u); }) : [];
-          return { id: "s-" + r.id, source: "seller", category: r.category, title: r.title, price: r.price != null ? Number(r.price) : null, city: r.city, state: r.state,
-                   desc: r.description, image: ph[0] || "", photos: ph, phone: r.phone, email: r.email, bids: 0 };
+          return { id: "s-" + r.id, sid: r.id, source: "seller", category: r.category, title: r.title, price: r.price != null ? Number(r.price) : null, city: r.city, state: r.state,
+                   desc: r.description, image: ph[0] || "", photos: ph, bids: 0 };
         });
       }).catch(function () { clearTimeout(t); return []; });
   }
