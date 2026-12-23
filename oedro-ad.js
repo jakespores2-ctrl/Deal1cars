@@ -14,9 +14,12 @@ function sitelinks(){
 }
 function hmlink(){
  var f=document.querySelector('footer');
- if(!f||f.querySelector('a[href="/guides/haulmark-trailers.html"]'))return;
- var a=document.createElement('a');a.href='/guides/haulmark-trailers.html';a.textContent='Haulmark Trailer Guide';
- f.appendChild(document.createTextNode(' \u00b7 '));f.appendChild(a);
+ if(!f)return;
+ [['/guides/haulmark-trailers.html','Haulmark Trailer Guide'],['/guides/tohatsu-fuel-line-connector-set.html','Tohatsu Fuel Connector Guide']].forEach(function(l){
+  if(f.querySelector('a[href="'+l[0]+'"]'))return;
+  var a=document.createElement('a');a.href=l[0];a.textContent=l[1];
+  f.appendChild(document.createTextNode(' \u00b7 '));f.appendChild(a);
+ });
 }
 function go(){
  hmlink();

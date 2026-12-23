@@ -576,7 +576,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
            '<p class="meta-line">%s listing%s &middot; %s</p><p class="meta-line">Disclosure: some eBay links are affiliate links, so we may earn a commission if you buy, at no extra cost to you.</p>%s'
            '<!-- AD SPACE: bottom banner. Paste your ad code inside this div. --><div class="ad ad-bottom" aria-label="Advertisement">Ad space</div>'
            '<section class="links"><h2>More ways to browse</h2><ul>%s</ul></section>'
-           '<footer>Deal1Cars is an independent site and is not affiliated with GSA, GSA Auctions or eBay. Listing details, prices and end times come from those sites and can change, so confirm on the original listing before you bid. <a href="/privacy-policy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms of Use</a> &middot; <a href="/guides/haulmark-trailers.html">Haulmark Trailer Guide</a></footer>'
+           '<footer>Deal1Cars is an independent site and is not affiliated with GSA, GSA Auctions or eBay. Listing details, prices and end times come from those sites and can change, so confirm on the original listing before you bid. <a href="/privacy-policy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms of Use</a> &middot; <a href="/guides/haulmark-trailers.html">Haulmark Trailer Guide</a> &middot; <a href="/guides/tohatsu-fuel-line-connector-set.html">Tohatsu Fuel Connector Guide</a></footer>'
            '<div class="mobnav"><a href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
         e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + PFEAT_CSS + extra_css + PHONE_CSS, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
@@ -932,6 +932,122 @@ def build_haulmark(listings, updated, now):
 
 
 
+FC_PATH = "/guides/tohatsu-fuel-line-connector-set.html"
+FC_FILE = os.environ.get("FUEL_FILE", os.path.join(OUT_DIR, "fuel-connector-data.json"))
+FC_TITLE = "Tohatsu Fuel Line Connector Set (5HP to 90HP): Benefits, Drawbacks and Buying Guide"
+
+
+def fuel_article(rows):
+    """Long-form guide to the 2-piece Tohatsu/Nissan fuel line connector set. Real eBay listings are sprinkled in; nothing is invented."""
+    it = iter(rows)
+
+    def slot(title, n=3):
+        cs = []
+        for _ in range(n):
+            l = next(it, None)
+            if l is None:
+                break
+            cs.append(l)
+        if not cs:
+            return ""
+        return '<section class="hmbox"><h3>%s</h3><ul class="grid">%s</ul></section>' % (title, "".join(card(l) for l in cs))
+
+    none_note = ""
+    if not rows:
+        none_note = ('<p class="hmnote">No fuel connector listings are showing right now. They refresh every hour, so check back, or browse '
+                     '<a href="/browse/tools-and-parts.html">tools and parts</a> and <a href="/browse/outboard-motors-at-auction.html">outboard motors</a>.</p>')
+    return """
+<nav class="toc" aria-label="In this guide"><b>In this guide</b><ol>
+<li><a href="#what">What the set is</a></li><li><a href="#fit">Which motors it fits</a></li><li><a href="#benefits">Benefits</a></li><li><a href="#drawbacks">Disadvantages</a></li>
+<li><a href="#oem">OEM or aftermarket?</a></li><li><a href="#check">How to check fit before you buy</a></li><li><a href="#install">Installing it safely</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+%(none)s
+<h2 id="what">What the Fuel Line Connector Set 2PCS is</h2>
+<p>If you own a Tohatsu or Nissan outboard, you have probably seen a listing titled something like &quot;Fuel Line Connector Set 2PCS for Tohatsu Outboard Motor 5HP to 90HP NS30A3.&quot; It is a pair of small metal fittings, one female and one male, that make the quick-disconnect joint between your fuel hose and the engine. The female connector goes on the end of the hose that attaches to the motor. The male connector is the matching fitting on the engine side. Together they let you click the fuel line on and off without tools.</p>
+<p>The model code in the title, NS30A3, is a 30 horsepower two-stroke from the Nissan and Tohatsu family. Sellers list it first because it is one of the motors the parts fit, along with many others in the 5 to 90 horsepower range.</p>
+%(s1)s
+<h2 id="fit">Which motors it fits</h2>
+<p>Tohatsu&apos;s own parts list shows the female hose-end connector, part number 3B270-2501M, as an 8 mm (5/16 inch) fitting for 5 to 90 horsepower two-stroke models and the 40 to 90 horsepower TLDI models. Aftermarket sets are usually sold under the older Nissan and Tohatsu numbers 3B2-70250-1 for the female end and 3B2-70260-1 for the male end, and sellers list them as fitting models such as the NS30A3, NS25C2 and NSD50B2, and many more sizes in between.</p>
+<p>Two cautions. First, some sellers say the same set fits four-stroke motors as well. Tohatsu&apos;s own hose assemblies for four-stroke models carry different part numbers, so do not assume. Second, the larger 115 and 140 horsepower two-strokes use a different male connector, and the biggest TLDI model does not use this hose-end fitting at all. When your motor is near the top or bottom of the range, confirm with your serial number or a parts diagram.</p>
+<h2 id="benefits">Benefits of using the set</h2>
+<ul>
+<li><b>It is cheap insurance.</b> The connectors are small, simple parts, and a pair usually costs far less than the fuel you would waste, or the tow you would pay for, if one fails on the water.</li>
+<li><b>It fixes leaks and hard-to-connect fuel lines.</b> The most common reasons to replace them are worn seals, cracked or corroded fittings, and bent latches that no longer lock.</li>
+<li><b>It keeps the quick-disconnect convenience.</b> You can unplug the tank for storage, trailering or refueling ashore, and you can swap tanks in seconds.</li>
+<li><b>It works across a wide range of motors.</b> The same 5/16 inch size covers many horsepower ratings, so one spare set can serve more than one boat, or a friend&apos;s.</li>
+<li><b>It is easy to carry as a spare.</b> It takes up almost no room in a tackle box or glove compartment, and it is exactly the kind of part you only need when you really need it.</li>
+<li><b>No special tools for most installs.</b> If your hose is in good shape, it mostly takes hose clamps and a screwdriver. A seller of a similar set describes it as easy to install with no modifications required, though you should always check this for your own setup.</li></ul>
+%(s2)s
+<h2 id="drawbacks">Disadvantages and risks</h2>
+<ul>
+<li><b>Quality varies a lot.</b> Many sets are sold unbranded and described only as &quot;metal alloy.&quot; A cheap fitting can have rough machining, weak springs or seals that harden quickly. Fuel is flammable, so this is not the place to gamble.</li>
+<li><b>Fitment claims can be loose.</b> Listings often show very long compatibility lists, and some overreach. A set that is right for your two-stroke may be wrong for a four-stroke, or for a 115 horsepower TLDI.</li>
+<li><b>Hose size matters.</b> This set is a 5/16 inch (8 mm) design. Other connectors made for the same motors, sold by marine stores, use a 3/8 inch barb. A connector that does not match your hose will leak, or will not seal at all.</li>
+<li><b>It will not fix other problems.</b> If your hose is cracked, your primer bulb is soft or your tank fitting is worn, new connectors only move the leak somewhere else. Tohatsu sells a complete hose assembly with primer bulb and fittings for 5 to 90 horsepower two-strokes, and replacing everything at once is often smarter than patching.</li>
+<li><b>The seals still wear.</b> The O-rings and springs inside any quick connector age, especially with ethanol-blended fuel and sun exposure, so plan to inspect them every season.</li>
+<li><b>Prices vary widely.</b> The same-looking set shows up at very different prices from different sellers, and some listings show a &quot;was&quot; price far above what the part is worth. Compare before you buy.</li></ul>
+<h2 id="oem">OEM or aftermarket?</h2>
+<table><thead><tr><th></th><th>OEM Tohatsu</th><th>Aftermarket 2-piece set</th></tr></thead><tbody>
+<tr><td>Fit</td><td>Made for the motor, with published part numbers</td><td>Usually matches the same dimensions, but claims should be checked</td></tr>
+<tr><td>Price</td><td>Often more per piece, since you may buy the female and male separately</td><td>Often cheaper as a pair, but a wide range</td></tr>
+<tr><td>Materials</td><td>Known factory specification</td><td>Often unbranded metal alloy, quality depends on the maker</td></tr>
+<tr><td>Best for</td><td>Motors you plan to keep and rely on, offshore or remote trips</td><td>Spares, older motors, and budget repairs</td></tr></tbody></table>
+<p>A reasonable approach many boaters take: use an OEM connector on the motor you depend on, and keep an aftermarket set as a cheap spare.</p>
+<h2 id="check">How to check fit before you buy</h2>
+<ol><li><b>Find your motor&apos;s model and year.</b> It is on the serial plate on the transom bracket or the engine cover.</li>
+<li><b>Look at the existing connector.</b> Photograph it, and look for a part number stamped on it.</li>
+<li><b>Measure the hose.</b> The inside diameter should be 5/16 inch (8 mm) for this set.</li>
+<li><b>Match the end.</b> A set is female plus male. You need to know which end you are replacing: the hose end (female) or the engine side (male).</li>
+<li><b>Compare part numbers.</b> OEM 3B270-2501M, or the older 3B2-70250-1 and 3B2-70260-1, are the ones to look for.</li>
+<li><b>Read the return policy.</b> If the connector does not click in firmly, you want to be able to send it back.</li></ol>
+%(s3)s
+<h2 id="install">Installing it safely</h2>
+<p>This is a fuel system, so slow down. Work outdoors or in a well-ventilated space, with no flames or sparks nearby, and disconnect the tank first.</p>
+<ol><li>Cut the old connector off the hose with a clean, square cut. If the hose is stiff, cracked or swollen near the end, cut back to good hose, or replace it.</li>
+<li>Push the hose fully onto the barb. Warming the hose end with hot water can help it slide on.</li>
+<li>Use a proper fuel-rated clamp, ideally stainless, tightened firmly but not enough to cut the hose.</li>
+<li>Connect to the engine, squeeze the primer bulb and check every joint for a seep or drip.</li>
+<li>Run the motor and look again, with the engine warm.</li></ol>
+<p>If you are not comfortable working on fuel lines, a marine mechanic can do it quickly for a modest fee.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<h3>Does the set include a male and a female connector?</h3><p>Most 2-piece sets do: one female connector for the hose end and one male connector for the engine. Check each listing, because some sellers sell two of the same kind.</p>
+<h3>Will it fit my 25 or 30 horsepower motor?</h3><p>It is commonly listed for the NS25C2 and NS30A3 two-strokes, but confirm with your serial number or the old part.</p>
+<h3>Is it safe to use aftermarket fuel connectors?</h3><p>Many people do, but quality varies. Inspect it, test for leaks, and carry a spare.</p>
+<h3>How often should I replace them?</h3><p>There is no fixed interval. Inspect the seals and latches every season, and replace them at the first sign of a leak, cracking or a loose fit.</p>
+<h3>Where do these listings come from?</h3><p>They come from eBay searches that run every hour and always link to the seller&apos;s original listing. Deal1Cars does not sell parts and has no control over a seller&apos;s description, price or shipping.</p>
+<p class="hmnote">This guide is general information, not professional advice. Part numbers and fitment change by model and year, so confirm them with your motor&apos;s manual, a Tohatsu dealer or the seller before you buy. Working with gasoline is dangerous, so follow your motor&apos;s service instructions.</p>
+""" % {"none": none_note, "s1": slot("Fuel connector sets listed right now"), "s2": slot("More Tohatsu fuel connectors"), "s3": slot("Still shopping? A few more listings")}
+
+
+def build_fuel_guide(updated, now):
+    try:
+        with open(FC_FILE, encoding="utf-8") as fh:
+            items = json.load(fh).get("items") or []
+    except (OSError, ValueError):
+        items = []
+    rows = [l for l in items if l.get("title") and re.match(r"^https?://", l.get("url") or "") and l.get("image") and is_future(l, now)]
+    rows.sort(key=lambda l: (1 if l.get("fixed") else 0, parse_end(l)))
+    rows = rows[:9]
+    body = '<div class="hmart"><style>%s</style>%s</div>' % (HM_CSS, fuel_article(rows))
+    fp = os.path.join(os.path.dirname(OUT_DIR) or ".", "guides", "tohatsu-fuel-line-connector-set.html")
+    h1 = "Tohatsu Fuel Line Connector Set: Benefits, Drawbacks and Buying Guide"
+    page(fp, FC_TITLE + " | Deal1Cars",
+         "What the 2-piece fuel line connector set for Tohatsu and Nissan 5 to 90 HP outboards is, the benefits and disadvantages of using it, OEM vs aftermarket, how to check fit and install it safely.",
+         h1, ["A plain-English look at the 2-piece fuel line connector set sold for Tohatsu and Nissan outboards from 5 to 90 horsepower, including the NS30A3: what it does, where it helps, where it can let you down."],
+         [], 0, "", updated, [], FC_PATH, False, "", body, None, False, "", "", False, 0)
+    try:
+        with open(fp, encoding="utf-8") as fh:
+            doc = fh.read()
+        doc = re.sub(r'<p class="meta-line">.*?</p>', "", doc, flags=re.S)
+        if "<h1" not in doc:
+            doc = doc.replace('<p class="lead">', "<h1>%s</h1>" % h1 + '<p class="lead">', 1)
+        with open(fp, "w", encoding="utf-8") as fh:
+            fh.write(doc)
+    except OSError:
+        pass
+    return len(rows)
+
+
+
 def main():
     try:
         with open(LISTINGS, encoding="utf-8") as f:
@@ -1036,6 +1152,8 @@ def main():
 
     hm_n = build_haulmark(listings, updated, now)
     print("Haulmark guide: %d Haulmark trailer listings shown" % min(hm_n, 9))
+    fc_n = build_fuel_guide(updated, now)
+    print("Fuel connector guide: %d fuel connector listings shown" % fc_n)
 
     # GSA listing pages
     listing_urls = []
@@ -1082,7 +1200,7 @@ def main():
 
     # sitemap
     today = now.strftime("%Y-%m-%d")
-    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/guides/how-to-buy-at-a-gsa-auction.html", "/guides/what-as-is-means-at-auction.html", "/guides/move-a-boat-you-won-at-auction.html", "/guides/outboard-motor-buying-checklist.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html", "/about.html", "/guides/haulmark-trailers.html"]
+    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/guides/how-to-buy-at-a-gsa-auction.html", "/guides/what-as-is-means-at-auction.html", "/guides/move-a-boat-you-won-at-auction.html", "/guides/outboard-motor-buying-checklist.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html", "/about.html", "/guides/haulmark-trailers.html", "/guides/tohatsu-fuel-line-connector-set.html"]
     urls = [(u, "1.0" if u == "/" else None) for u in fixed] + [(u, None) for u in written]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr in urls:

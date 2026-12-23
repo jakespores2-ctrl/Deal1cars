@@ -724,6 +724,49 @@ def write_parts(cid, sec, campaign, prev_parts):
         log("Tools & Parts skipped: %s" % e)
 
 
+
+# ---- Fuel connector guide data ----------------------------------------------------------------
+# A small separate file for the Tohatsu fuel connector article. Never raises, and never touches listings.json or parts-data.json.
+FUEL_FILE = os.environ.get("FUEL_FILE", os.path.join(os.path.dirname(PARTS_FILE) or ".", "fuel-connector-data.json"))
+FUEL_TITLE_RE = re.compile(r"(?=.*\bfuel\b)(?=.*\b(connectors?|couplers?|fittings?)\b)(?=.*\b(tohatsu|nissan)\b)", re.I | re.S)
+FUEL_BAD_RE = re.compile(r"\b(tank only|primer bulb|hose assy|assembly only|yamaha|mercury|evinrude|johnson|suzuki|honda|motor only)\b", re.I)
+
+
+def write_fuel_connectors(cid, sec, campaign):
+    try:
+        if not (cid and sec):
+            return
+        token = ebay_token(cid, sec)
+        headers = {"Authorization": "Bearer " + token, "X-EBAY-C-MARKETPLACE-ID": "EBAY_MOTORS_US", "Accept": "application/json"}
+        if campaign:
+            headers["X-EBAY-C-ENDUSERCTX"] = "affiliateCampaignId=" + campaign
+        items, seen = [], set()
+        for buying, fixed in (("FIXED_PRICE", True), ("AUCTION", False)):
+            p = {"q": "tohatsu fuel line connector", "filter": "buyingOptions:{%s}" % buying, "limit": "50"}
+            try:
+                resp = http_json("https://api.ebay.com/buy/browse/v1/item_summary/search?" + urllib.parse.urlencode(p), headers)
+            except Exception as e:
+                log("Fuel connector guide: eBay search failed (nothing else is affected): %s" % e)
+                continue
+            for rec in ebay_parts_records(resp, "fuel-connector", fixed, "eBay Motors"):
+                if rec["id"] in seen or not FUEL_TITLE_RE.search(rec["title"]) or FUEL_BAD_RE.search(rec["title"]):
+                    continue
+                seen.add(rec["id"])
+                items.append(rec)
+        if not items:
+            log("Fuel connector guide: no matching items, keeping the saved file.")
+            return
+        items = items[:24]
+        os.makedirs(os.path.dirname(FUEL_FILE) or ".", exist_ok=True)
+        tmp = FUEL_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump({"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, fh, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, FUEL_FILE)
+        log("Fuel connector guide: wrote %d listings." % len(items))
+    except Exception as e:
+        log("Fuel connector guide skipped: %s" % e)
+
+
 def load_previous_parts():
     try:
         with open(PARTS_FILE, encoding="utf-8") as fh:
@@ -1042,6 +1085,7 @@ def main():
     except Exception as ex:
         log("GSA details skipped: %s" % ex)
     write_parts(cid, sec, campaign, load_previous_parts())
+    write_fuel_connectors(cid, sec, campaign)
     return 0
 
 
