@@ -767,6 +767,48 @@ def write_fuel_connectors(cid, sec, campaign):
         log("Fuel connector guide skipped: %s" % e)
 
 
+# ---- Core bit adapter guide data (Milwaukee 12 inch spline thick wall adapter) ----
+CORE_FILE = os.environ.get("CORE_FILE", os.path.join(os.path.dirname(PARTS_FILE) or ".", "core-adapter-data.json"))
+CORE_TITLE_RE = re.compile(r"(?=.*\bmilwaukee\b)(?=.*\bspline\b)(?=.*\b(adapters?|shanks?|extensions?)\b)(?=.*\bcore\b)", re.I | re.S)
+CORE_BAD_RE = re.compile(r"\b(sds[- ]?max)\b|\bthin[- ]?wall\b", re.I)
+
+
+def write_core_adapters(cid, sec, campaign):
+    try:
+        if not (cid and sec):
+            return
+        token = ebay_token(cid, sec)
+        headers = {"Authorization": "Bearer " + token, "X-EBAY-C-MARKETPLACE-ID": "EBAY_US", "Accept": "application/json"}
+        if campaign:
+            headers["X-EBAY-C-ENDUSERCTX"] = "affiliateCampaignId=" + campaign
+        items, seen = [], set()
+        for buying, fixed in (("FIXED_PRICE", True), ("AUCTION", False)):
+            p = {"q": "milwaukee spline thick wall core bit adapter shank", "filter": "buyingOptions:{%s}" % buying, "limit": "50"}
+            try:
+                resp = http_json("https://api.ebay.com/buy/browse/v1/item_summary/search?" + urllib.parse.urlencode(p), headers)
+            except Exception as e:
+                log("Core adapter guide: eBay search failed (nothing else is affected): %s" % e)
+                continue
+            for rec in ebay_parts_records(resp, "core-adapter", fixed, "eBay"):
+                t = rec["title"]
+                if rec["id"] in seen or not CORE_TITLE_RE.search(t) or CORE_BAD_RE.search(t) or not re.search(r"\b12\b", t):
+                    continue
+                seen.add(rec["id"])
+                items.append(rec)
+        if not items:
+            log("Core adapter guide: no matching items, keeping the saved file.")
+            return
+        items = items[:24]
+        os.makedirs(os.path.dirname(CORE_FILE) or ".", exist_ok=True)
+        tmp = CORE_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump({"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, fh, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, CORE_FILE)
+        log("Core adapter guide: wrote %d listings." % len(items))
+    except Exception as e:
+        log("Core adapter guide skipped: %s" % e)
+
+
 def load_previous_parts():
     try:
         with open(PARTS_FILE, encoding="utf-8") as fh:
@@ -1086,6 +1128,7 @@ def main():
         log("GSA details skipped: %s" % ex)
     write_parts(cid, sec, campaign, load_previous_parts())
     write_fuel_connectors(cid, sec, campaign)
+    write_core_adapters(cid, sec, campaign)
     return 0
 
 

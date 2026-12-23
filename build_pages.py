@@ -164,6 +164,7 @@ def is_future(l, now):
 
 NEIGHBORS = {k: v.split() for k, v in (x.split(":") for x in "AL:FL GA MS TN|AZ:CA CO NV NM UT|AR:LA MS MO OK TN TX|CA:AZ NV OR|CO:AZ KS NE NM OK UT WY|CT:MA NY RI|DE:MD NJ PA|DC:MD VA|FL:AL GA|GA:AL FL NC SC TN|ID:MT NV OR UT WA WY|IL:IN IA KY MO WI|IN:IL KY MI OH|IA:IL MN MO NE SD WI|KS:CO MO NE OK|KY:IL IN MO OH TN VA WV|LA:AR MS TX|ME:NH|MD:DE PA VA WV DC|MA:CT NH NY RI VT|MI:IN OH WI|MN:IA ND SD WI|MS:AL AR LA TN|MO:AR IL IA KS KY NE OK TN|MT:ID ND SD WY|NE:CO IA KS MO SD WY|NV:AZ CA ID OR UT|NH:MA ME VT|NJ:DE NY PA|NM:AZ CO OK TX UT|NY:CT MA NJ PA VT|NC:GA SC TN VA|ND:MN MT SD|OH:IN KY MI PA WV|OK:AR CO KS MO NM TX|OR:CA ID NV WA|PA:DE MD NJ NY OH WV|RI:CT MA|SC:GA NC|SD:IA MN MT ND NE WY|TN:AL AR GA KY MS MO NC VA|TX:AR LA NM OK|UT:AZ CO ID NV NM WY|VT:MA NH NY|VA:KY MD NC TN WV DC|WA:ID OR|WV:KY MD OH PA VA|WI:IL IA MI MN|WY:CO ID MT NE SD UT".split("|"))}
 GUIDE_LINKS = [("/guides/how-to-buy-at-a-gsa-auction.html", "Guide: how a GSA auction works"),
+               ("/guides/milwaukee-12-inch-spline-core-bit-adapter.html", "Guide: 'a couple more inches' (Milwaukee core bit adapter)"),
                ("/guides/what-as-is-means-at-auction.html", "Guide: what as-is means"),
                ("/guides/move-a-boat-you-won-at-auction.html", "Guide: moving a boat you won"),
                ("/guides/outboard-motor-buying-checklist.html", "Guide: outboard motor checklist"),
@@ -1053,6 +1054,116 @@ def build_fuel_guide(updated, now):
 
 
 
+# ---- Funny guide: Milwaukee 12" spline thick wall core bit adapter -------------------------------
+CB_PATH = "/guides/milwaukee-12-inch-spline-core-bit-adapter.html"
+CB_FILE = os.environ.get("CORE_FILE", os.path.join(os.path.dirname(PARTS_FILE) or ".", "core-adapter-data.json"))
+CB_TITLE = "My Wife Said I Needed a Couple More Inches: The Milwaukee 12\" Spline Core Bit Adapter"
+
+
+def core_article(rows):
+    """Light-hearted guide to the Milwaukee 48-03-3564 12 inch spline thick wall adapter shank. Facts come from Milwaukee's own product pages; listings are real eBay results."""
+    it = iter(rows)
+
+    def slot(title, n=3):
+        cs = []
+        for _ in range(n):
+            l = next(it, None)
+            if l is None:
+                break
+            cs.append(l)
+        if not cs:
+            return ""
+        return '<section class="hmbox"><h3>%s</h3><ul class="grid">%s</ul></section>' % (title, "".join(card(l) for l in cs))
+
+    none_note = ""
+    if not rows:
+        none_note = ('<p class="hmnote">No adapter listings are showing right now. They refresh every hour, so check back, or browse '
+                     '<a href="/browse/tools-and-parts.html">tools and parts</a>.</p>')
+    return """
+<nav class="toc" aria-label="In this guide"><b>In this guide</b><ol>
+<li><a href="#problem">The problem</a></li><li><a href="#what">What it actually is</a></li><li><a href="#why">Why more reach helps</a></li><li><a href="#family">Know the family</a></li>
+<li><a href="#fine">The fine print</a></li><li><a href="#safe">Using it without a trip to the ER</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+%(none)s
+<h2 id="problem">The problem</h2>
+<p>Every tradesman knows the moment. You are standing there with a perfectly good core drill and a perfectly good core bit, and the wall, slab or footing is just a little deeper than your gear. You are a few inches short. Your drill gives you its best look. The wall does not care.</p>
+<p>Enter the Milwaukee 12&quot; Spline Thick Wall Core Bit Adapter Shank, item number 48-03-3564. It exists for one reason: so that when somebody says you need a couple more inches, you can calmly reply, &quot;I brought a twelve-inch adapter.&quot;</p>
+<p><i>(Yes, that joke was always going to happen. Moving on, like professionals.)</i></p>
+%(s1)s
+<h2 id="what">What it actually is</h2>
+<p>According to Milwaukee&apos;s own product page, it is a <b>12-inch spline adapter shank for thick wall core bits</b>, and it <b>includes the shank only</b>. Read that last part twice. It does not come with a core bit. It is not a drill. It is not a sandwich. It is the long, serious-looking piece of steel that sits between your spline rotary hammer and your thick wall core bit.</p>
+<p>Milwaukee lists its job as extending your reach so you can drill in <b>tight and hard-to-reach spaces</b>, and says to use it with Milwaukee thick wall core bits.</p>
+<p>Think of it like a longer fishing rod for a drill: it does not make the fish bigger, but it gets your line where the fish are. Salmon anglers will understand. Everyone else, trust us.</p>
+<h2 id="why">Why more reach helps</h2>
+<ul>
+<li><b>Deeper holes.</b> Thick walls, footings and slabs sometimes need a hole longer than a core bit alone can deliver.</li>
+<li><b>Awkward spots.</b> A bit on a short shank can leave the drill body bumping into a joist, a pipe or your own knuckles. A longer shank moves the drill farther from the work.</li>
+<li><b>Fewer weird body positions.</b> Not having to contort yourself into a pretzel is a safety feature that has no price tag.</li>
+<li><b>It reuses what you own.</b> If you already have thick wall core bits, an adapter can be cheaper than buying a whole new setup.</li></ul>
+%(s2)s
+<h2 id="family">Know the family</h2>
+<p>Before you buy, make sure you are buying the right cousin. These are the neighbors in Milwaukee&apos;s lineup, as listed on its site:</p>
+<table><thead><tr><th>Item number</th><th>What it is</th></tr></thead><tbody>
+<tr><td>48-03-3564</td><td>12&quot; spline adapter shank, thick wall (the star of this article)</td></tr>
+<tr><td>48-03-3565</td><td>18&quot; spline adapter shank, thick wall (for when a couple more inches isn&apos;t enough)</td></tr>
+<tr><td>48-03-3572</td><td>12&quot; SDS Max adapter shank, thick wall</td></tr>
+<tr><td>48-03-3573</td><td>18&quot; SDS Max adapter shank, thick wall</td></tr>
+<tr><td>48-03-3540</td><td>12&quot; spline adapter shank, thin wall (for Milwaukee&apos;s thin wall 5&quot; and 6&quot; bits)</td></tr>
+<tr><td>48-95-6085</td><td>7-1/2&quot; extension for thick wall core bits</td></tr></tbody></table>
+<p>The big lesson: <b>spline and SDS Max are not the same connection</b>, and <b>thick wall and thin wall are not the same bit</b>. Match all three things (connection, wall style, length) or the part will not do its job.</p>
+<h2 id="fine">The fine print</h2>
+<ul>
+<li><b>Check the item number carefully.</b> Sellers sometimes mistype it. The correct number is 48-03-3564, and a listing with an extra digit or a different last number may be a different part.</li>
+<li><b>It is the shank only.</b> No bit, no guide plate, no centering pin. Budget for those separately.</li>
+<li><b>Your drill must take a spline shank.</b> If your tool is SDS Max, you want the SDS Max version instead.</li>
+<li><b>Used or &quot;new other&quot;?</b> On eBay, look at the photos. Check the splines at the drill end and the threads at the bit end for wear, burrs or damage.</li>
+<li><b>Genuine or lookalike?</b> Some listings are not Milwaukee brand. That may be fine for you, but make sure the listing says what it is.</li></ul>
+%(s3)s
+<h2 id="safe">Using it without a trip to the ER</h2>
+<p>A longer shank means more leverage working against you if the bit snags. So please be a boring, careful grown-up about it:</p>
+<ol><li>Check what is in the wall first. Rebar, pipes and electrical lines are all bad surprises.</li>
+<li>Wear eye and hearing protection, gloves and a dust mask or respirator. Core drilling throws dust or slurry.</li>
+<li>Use the side handle and a firm stance. If your drill kicks, you want both hands on it, not one hand and a prayer.</li>
+<li>Do not lean on a long setup at an angle. Keep it straight and let the bit do the cutting.</li>
+<li>Follow your drill&apos;s manual and Milwaukee&apos;s instructions, including any limits on bit size and length. When in doubt, ask a pro.</li></ol>
+<h2 id="faq">Frequently asked questions</h2>
+<h3>Does it come with a core bit?</h3><p>No. Milwaukee describes it as shank only.</p>
+<h3>Will it fit my SDS Max drill?</h3><p>Not this one. It is a spline adapter. Milwaukee makes SDS Max versions with different item numbers.</p>
+<h3>Can I use it with a thin wall bit?</h3><p>This item is for thick wall core bits. Milwaukee makes a separate 12&quot; spline adapter for its thin wall 5&quot; and 6&quot; bits.</p>
+<h3>Is it OK to use used tools?</h3><p>Often, yes. Look closely at the connection ends, and buy from a seller with a return policy.</p>
+<h3>Where do these listings come from?</h3><p>They come from eBay searches that run every hour and always link to the seller&apos;s original listing. Deal1Cars does not sell tools and has no control over a seller&apos;s description, price or shipping.</p>
+<p class="hmnote">This is a light-hearted article with general information, not professional advice. Specifications come from Milwaukee&apos;s published product pages and can change, so check the current item and your tool&apos;s manual before you buy or use it. Deal1Cars is not affiliated with Milwaukee Tool. Milwaukee is a trademark of its owner. Core drilling can be dangerous, so use proper safety gear and follow the manufacturer&apos;s instructions.</p>
+""" % {"none": none_note, "s1": slot("Adapters listed right now"), "s2": slot("More spline adapters"), "s3": slot("Still shopping? A few more listings")}
+
+
+def build_core_guide(updated, now):
+    try:
+        with open(CB_FILE, encoding="utf-8") as fh:
+            items = json.load(fh).get("items") or []
+    except (OSError, ValueError):
+        items = []
+    rows = [l for l in items if l.get("title") and re.match(r"^https?://", l.get("url") or "") and l.get("image") and is_future(l, now)]
+    rows.sort(key=lambda l: (1 if l.get("fixed") else 0, parse_end(l)))
+    rows = rows[:9]
+    body = '<div class="hmart"><style>%s</style>%s</div>' % (HM_CSS, core_article(rows))
+    fp = os.path.join(os.path.dirname(OUT_DIR) or ".", "guides", "milwaukee-12-inch-spline-core-bit-adapter.html")
+    h1 = CB_TITLE
+    page(fp, "Milwaukee 12\" Spline Core Bit Adapter 48-03-3564: A Light-Hearted Guide | Deal1Cars",
+         "A funny, plain-English guide to the Milwaukee 48-03-3564 12 inch spline thick wall core bit adapter shank: what it is, what it fits, the related models, and how to use it safely.",
+         h1, ["Every tradesman hits a wall that is a few inches deeper than their gear. Here is the 12-inch Milwaukee spline adapter that fixes it, with some jokes and real eBay listings along the way."],
+         [], 0, "", updated, [], CB_PATH, False, "", body, None, False, "", "", False, 0)
+    try:
+        with open(fp, encoding="utf-8") as fh:
+            doc = fh.read()
+        doc = re.sub(r'<p class="meta-line">.*?</p>', "", doc, flags=re.S)
+        if "<h1" not in doc:
+            doc = doc.replace('<p class="lead">', "<h1>%s</h1>" % h1 + '<p class="lead">', 1)
+        with open(fp, "w", encoding="utf-8") as fh:
+            fh.write(doc)
+    except OSError:
+        pass
+    return len(rows)
+
+
 def main():
     try:
         with open(LISTINGS, encoding="utf-8") as f:
@@ -1159,6 +1270,8 @@ def main():
     print("Haulmark guide: %d Haulmark trailer listings shown" % min(hm_n, 9))
     fc_n = build_fuel_guide(updated, now)
     print("Fuel connector guide: %d fuel connector listings shown" % fc_n)
+    cb_n = build_core_guide(updated, now)
+    print("Core adapter guide: %d adapter listings shown" % cb_n)
 
     # GSA listing pages
     listing_urls = []
@@ -1205,7 +1318,7 @@ def main():
 
     # sitemap
     today = now.strftime("%Y-%m-%d")
-    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/guides/how-to-buy-at-a-gsa-auction.html", "/guides/what-as-is-means-at-auction.html", "/guides/move-a-boat-you-won-at-auction.html", "/guides/outboard-motor-buying-checklist.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html", "/about.html", "/guides/haulmark-trailers.html", "/guides/tohatsu-fuel-line-connector-set.html"]
+    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/guides/how-to-buy-at-a-gsa-auction.html", "/guides/what-as-is-means-at-auction.html", "/guides/move-a-boat-you-won-at-auction.html", "/guides/outboard-motor-buying-checklist.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html", "/about.html", "/guides/haulmark-trailers.html", "/guides/tohatsu-fuel-line-connector-set.html", "/guides/milwaukee-12-inch-spline-core-bit-adapter.html"]
     urls = [(u, "1.0" if u == "/" else None) for u in fixed] + [(u, None) for u in written]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr in urls:
