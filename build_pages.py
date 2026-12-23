@@ -576,7 +576,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
            '<p class="meta-line">%s listing%s &middot; %s</p><p class="meta-line">Disclosure: some eBay links are affiliate links, so we may earn a commission if you buy, at no extra cost to you.</p>%s'
            '<!-- AD SPACE: bottom banner. Paste your ad code inside this div. --><div class="ad ad-bottom" aria-label="Advertisement">Ad space</div>'
            '<section class="links"><h2>More ways to browse</h2><ul>%s</ul></section>'
-           '<footer>Deal1Cars is an independent site and is not affiliated with GSA, GSA Auctions or eBay. Listing details, prices and end times come from those sites and can change, so confirm on the original listing before you bid. <a href="/privacy-policy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms of Use</a></footer>'
+           '<footer>Deal1Cars is an independent site and is not affiliated with GSA, GSA Auctions or eBay. Listing details, prices and end times come from those sites and can change, so confirm on the original listing before you bid. <a href="/privacy-policy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms of Use</a> &middot; <a href="/guides/haulmark-trailers.html">Haulmark Trailer Guide</a></footer>'
            '<div class="mobnav"><a href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
         e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + PFEAT_CSS + extra_css + PHONE_CSS, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
@@ -820,6 +820,118 @@ def parts_page(now, updated):
     return path
 
 
+HM_PATH = "/guides/haulmark-trailers.html"
+
+
+def haulmark_article(rows):
+    """Long-form Haulmark guide. Real trailer listings are sprinkled in; nothing is invented."""
+    it = iter(rows)
+
+    def slot(title, n=3):
+        cs = []
+        for _ in range(n):
+            l = next(it, None)
+            if l is None:
+                break
+            cs.append(l)
+        if not cs:
+            return ""
+        return ('<section class="hmbox"><h3>%s</h3><ul class="grid">%s</ul></section>' % (title, "".join(card(l) for l in cs)))
+
+    none_note = ""
+    if not rows:
+        none_note = ('<p class="hmnote">No Haulmark trailers are listed right now. New listings arrive every hour, so check back, or '
+                     '<a href="/browse/trailers-at-auction.html">browse all trailers</a>.</p>')
+    return """
+<nav class="toc" aria-label="In this guide"><b>In this guide</b><ol>
+<li><a href="#size">What 8.5x34 means</a></li><li><a href="#about">About Haulmark</a></li><li><a href="#lines">Passport, Transport and Edge</a></li>
+<li><a href="#edge">The 8.5x34 Edge up close</a></li><li><a href="#uses">Practical uses</a></li><li><a href="#towing">Towing and weight</a></li>
+<li><a href="#used">Buying one used</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+%(none)s
+<h2 id="size">What &quot;8.5x34&quot; means</h2>
+<p>Enclosed trailers are named by their width and length. An 8.5x34 is a full 8.5 feet wide (102 inches on the outside) and 34 feet long. That is a lot of trailer. A typical weekend cargo trailer runs 16 to 20 feet, so a 34-footer is the size people reach for when they need to carry a race car plus tools and spares, two or three vehicles, or a full shop&apos;s worth of equipment.</p>
+<p>The extra width matters as much as the length. Standard 8.5-foot wide trailers have roughly 8 feet of room inside the walls, enough for most cars with space to open the doors, and that is why this width has become the standard for car haulers.</p>
+%(s1)s
+<h2 id="about">About Haulmark</h2>
+<p>Haulmark Trailers is a division of American Cargo Group, headquartered in Elkhart, Indiana. The company says it has built enclosed trailers for more than 40 years, with plants in Indiana, Pennsylvania, Texas and Utah. Its trailers are sold through dealers, and there are plenty of used Haulmarks on the market, so they turn up often in auctions and private sales.</p>
+<p>The brand&apos;s focus is value-driven enclosed trailers for specialty jobs and general cargo: moving, motorcycles, snowmobiles and ATVs, and show or antique cars. You will also see the sister brand Wells Cargo from the same family of companies.</p>
+<h2 id="lines">Passport, Transport and Edge</h2>
+<p>Haulmark organizes its enclosed trailers into lines. Knowing which line a trailer belongs to tells you most of what you need to know about how it was built.</p>
+<table><thead><tr><th>Line</th><th>Best for</th><th>What stands out</th></tr></thead><tbody>
+<tr><td>Passport</td><td>Moving, tools, weekend gear</td><td>Haulmark&apos;s entry-level line, with a V-nose that improves handling and mileage. 8.5-foot wide versions are commonly rated at 7,000 lb GVWR, with 9,990 lb on tandem 5.2K axle models.</td></tr>
+<tr><td>Transport</td><td>Car hauling</td><td>The most popular car hauler line, sold in basic and deluxe versions that can be customized.</td></tr>
+<tr><td>Edge</td><td>Race teams, classic cars, heavy loads</td><td>The premier &quot;classic&quot; race hauler: 102-inch wide body, usually a spread-axle design with drop skirting, and the heaviest framing in the lineup.</td></tr></tbody></table>
+<p>Specifications change by year and model, so treat any number you read here, or in a listing, as a starting point and confirm it on the trailer itself.</p>
+<h2 id="edge">The 8.5x34 Edge up close</h2>
+<p>The 8.5x34 Edge is the trailer most people mean when they search this size. Dealer listings describe it as a 21,000 lb GVWR enclosed car hauler with about 7 feet 10 inches of interior height. Here is what typically sets it apart:</p>
+<ul><li><b>Frame:</b> fully boxed tube main rails, 2x6 or 2x8 inches depending on length, the sturdiest in the line.</li>
+<li><b>Walls and roof:</b> most Edge trailers use the Sportsman package, which means white aluminum walls and ceiling over a 3/8 inch PlexCore backing.</li>
+<li><b>Running gear:</b> Goodyear radial tires on aluminum wheels, with a spread axle layout that spreads the weight over more of the trailer.</li>
+<li><b>Protection:</b> a coating on the A-frame tongue and rear end rail to resist stone chips and rust.</li></ul>
+<p>A trailer with this much capacity is a tool for serious loads. Expect a heavy-duty truck, and plan to check the hitch type (bumper pull or gooseneck) and the brake system before you buy.</p>
+%(s2)s
+<h2 id="uses">Practical uses for Haulmark trailers</h2>
+<p>An enclosed trailer is a garage on wheels. These are the jobs people most often buy a Haulmark to do:</p>
+<ul><li><b>Racing and car shows.</b> The classic use. Enclosed means weather, theft and road debris stay off your car, and a 34-footer holds the car plus tires, tools and a workbench.</li>
+<li><b>Classic and collector cars.</b> Moving a restored vehicle in an enclosed trailer is the standard way to protect paint and chrome over long distances.</li>
+<li><b>A mobile workshop.</b> Contractors, electricians and landscapers build out shelving, power and lighting and drive the shop to the job.</li>
+<li><b>Moving and storage.</b> A used 16 to 20 foot Passport is a cheap alternative to renting a truck, and many people keep one as secure storage between moves.</li>
+<li><b>Motorcycles, snowmobiles and ATVs.</b> Floor D-rings and wall rings make it simple to strap down toys, and the enclosed box keeps salt and snow off them.</li>
+<li><b>Events and vending.</b> Craft shows, farmers markets and pop-up shops use enclosed trailers as both transport and storefront.</li>
+<li><b>Hauling gear for work and play.</b> Hunting and fishing camps, equipment for a small business, even a trailer used as a rolling tool crib.</li></ul>
+<h2 id="towing">Towing and weight</h2>
+<p>GVWR is the most the trailer is rated to weigh when fully loaded. The trailer&apos;s own weight is its curb weight, and what is left is the payload. For example, an 8.5-foot wide Passport rated at 7,000 lb GVWR may have a payload between roughly 3,500 and 4,500 lb depending on length, because longer trailers weigh more empty.</p>
+<p>Before you buy, compare the loaded trailer weight to your truck&apos;s towing rating, hitch rating and brake controller. If you are close to the limit, stop and run the numbers; most trailer problems start with a mismatch between the trailer and the tow vehicle.</p>
+<h2 id="used">Buying a used Haulmark</h2>
+<ol><li><b>Check the VIN plate and title.</b> The plate lists the GVWR, axle ratings and build date. Make sure it matches the title.</li>
+<li><b>Look at the floor.</b> Press along the plywood or PlexCore floor, especially near the wheel wells and door. Soft spots mean water has been getting in.</li>
+<li><b>Inspect the roof and seams.</b> Look for lifted sealant, dents and stains on the ceiling that show leaks.</li>
+<li><b>Axles, brakes and bearings.</b> Spin each wheel, check brake operation and look for uneven tire wear that points to a bent axle.</li>
+<li><b>Tire age.</b> Trailer tires often age out before they wear out. Check the date code.</li>
+<li><b>Ramp door and springs.</b> The rear ramp should lift and lower without a fight, and the latches should seal.</li>
+<li><b>Lights and wiring.</b> Test every light and the breakaway system.</li>
+<li><b>Hitch.</b> Check the coupler or gooseneck for cracks and wear.</li></ol>
+<p>If you are buying at auction, read our <a href="/guides/what-as-is-means-at-auction.html">guide to what &quot;as is&quot; means</a> and the <a href="/guides/auction-fees-and-hidden-costs.html">list of auction fees</a> first.</p>
+%(s3)s
+<h2 id="faq">Frequently asked questions</h2>
+<h3>What size is a Haulmark 8.5x34?</h3><p>It is 8.5 feet (102 inches) wide and 34 feet long, usually an Edge or Transport car hauler.</p>
+<h3>What does GVWR mean?</h3><p>Gross vehicle weight rating: the maximum weight of the trailer plus everything in it.</p>
+<h3>Which Haulmark line should I pick?</h3><p>The Passport for moving and general cargo, the Transport for everyday car hauling, and the Edge for heavy loads and race use.</p>
+<h3>Are older Haulmark trailers still worth buying?</h3><p>Often yes, if the floor, roof and axles are sound. Age matters less than how the trailer was stored and maintained.</p>
+<h3>Where does this page get its trailer listings?</h3><p>From the same sources as the rest of Deal1Cars: GSA Auctions, eBay and seller posts. They are matched by the word &quot;Haulmark&quot; in the title, refreshed every hour, and always link to the original listing.</p>
+<p class="hmnote">This guide is general information, not professional advice. Specifications and features vary by year and model, so confirm them with the seller or on the trailer&apos;s certification label before you buy.</p>
+""" % {"none": none_note, "s1": slot("Haulmark trailers listed right now"), "s2": slot("More Haulmark trailers"), "s3": slot("Still looking? More Haulmark listings")}
+
+
+HM_CSS = ".toc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:12px 0 18px}.toc ol{margin:6px 0 0 18px;columns:2;font-size:14px;line-height:1.8}.hmbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:20px 0}.hmbox h3{margin:0 0 10px;font-size:16px}.hmnote{padding:12px 14px;border-left:4px solid #3dd6c0;background:var(--surface);border-radius:8px;margin:14px 0}.hmart h2{margin:28px 0 10px;font-size:24px}.hmart h3{margin:16px 0 6px;font-size:17px}.hmart p,.hmart li{line-height:1.7}.hmart table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14.5px}.hmart th,.hmart td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}@media(max-width:640px){.toc ol{columns:1}.hmart table{display:block;overflow-x:auto}}"
+
+
+def build_haulmark(listings, updated, now):
+    rows = [l for l in listings if (l.get("category") == "trailer") and re.search(r"haulmark", l.get("title") or "", re.I) and re.match(r"^https?://", l.get("url") or "")]
+    rows.sort(key=lambda l: l.get("endAt") or "9999")
+    body = '<div class="hmart"><style>%s</style>%s</div>' % (HM_CSS, haulmark_article(rows[:9]))
+    page(os.path.join(os.path.dirname(OUT_DIR) or ".", "guides", "haulmark-trailers.html"),
+         "Haulmark 8.5x34 Trailers: Models, Uses and Buying Guide | Deal1Cars",
+         "An in-depth guide to Haulmark enclosed trailers, including the 8.5x34 Edge car hauler, the Passport and Transport lines, practical uses and a used-buying checklist.",
+         "Haulmark 8.5x34 Trailers and What You Can Do With Them",
+         ["An in-depth look at the Haulmark Edge 8.5x34 enclosed car hauler, the Passport and Transport lines, and the practical ways people put these trailers to work."],
+         [], 0, "", updated, [], HM_PATH, False, "", body, None, False, "", "", False, 0)
+    # tidy: this is an article, not a listing page
+    fp = os.path.join(os.path.dirname(OUT_DIR) or ".", "guides", "haulmark-trailers.html")
+    try:
+        with open(fp, encoding="utf-8") as fh:
+            doc = fh.read()
+        doc = re.sub(r'<p class="meta-line">.*?</p>', "", doc, flags=re.S)
+        if "<h1" not in doc:  # page() drops the h1 when body_html is used; this article needs it
+            doc = doc.replace('<p class="lead">', "<h1>Haulmark 8.5x34 Trailers and What You Can Do With Them</h1>" + '<p class="lead">', 1)
+        with open(fp, "w", encoding="utf-8") as fh:
+            fh.write(doc)
+    except OSError:
+        pass
+    return len(rows)
+
+
+
 def main():
     try:
         with open(LISTINGS, encoding="utf-8") as f:
@@ -922,6 +1034,9 @@ def main():
     if len(fresh) >= 5:
         written.append(nw_path)
 
+    hm_n = build_haulmark(listings, updated, now)
+    print("Haulmark guide: %d Haulmark trailer listings shown" % min(hm_n, 9))
+
     # GSA listing pages
     listing_urls = []
     try:
@@ -967,7 +1082,7 @@ def main():
 
     # sitemap
     today = now.strftime("%Y-%m-%d")
-    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/guides/how-to-buy-at-a-gsa-auction.html", "/guides/what-as-is-means-at-auction.html", "/guides/move-a-boat-you-won-at-auction.html", "/guides/outboard-motor-buying-checklist.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html", "/about.html"]
+    fixed = ["/", "/auto-loan-calculator.html", "/more-auction-sites.html", "/guides/how-to-buy-government-surplus-vehicle.html", "/guides/auction-fees-and-hidden-costs.html", "/guides/how-to-buy-a-boat-at-auction.html", "/guides/inspect-a-government-surplus-truck.html", "/guides/how-to-buy-at-a-gsa-auction.html", "/guides/what-as-is-means-at-auction.html", "/guides/move-a-boat-you-won-at-auction.html", "/guides/outboard-motor-buying-checklist.html", "/tax-return.html", "/scientific-calculator.html", "/privacy-policy.html", "/terms.html", "/about.html", "/guides/haulmark-trailers.html"]
     urls = [(u, "1.0" if u == "/" else None) for u in fixed] + [(u, None) for u in written]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr in urls:

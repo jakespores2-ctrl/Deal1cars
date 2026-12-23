@@ -12,7 +12,14 @@ function sitelinks(){
  var f=document.querySelector('footer');
  if(f&&f.parentNode)f.parentNode.insertBefore(s,f);else document.body.appendChild(s);
 }
+function hmlink(){
+ var f=document.querySelector('footer');
+ if(!f||f.querySelector('a[href="/guides/haulmark-trailers.html"]'))return;
+ var a=document.createElement('a');a.href='/guides/haulmark-trailers.html';a.textContent='Haulmark Trailer Guide';
+ f.appendChild(document.createTextNode(' \u00b7 '));f.appendChild(a);
+}
 function go(){
+ hmlink();
  sitelinks();
  if(document.querySelector('.oad'))return;
  var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
