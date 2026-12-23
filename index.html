@@ -120,6 +120,9 @@ a { color: var(--accent); }
 .badge.gsa { color: var(--gsa); background: var(--gsa-bg); }
 .badge.ebay { color: var(--ebay); background: var(--ebay-bg); }
 .badge.dealer { color: var(--dealer); background: var(--dealer-bg); }
+.ends { position: absolute; top: 10px; left: 10px; z-index: 2; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(10,20,28,.78); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.ends.hot { background: #d93a3f; }
+.ends.warm { background: #f2b04a; color: #1b1200; }
 .cat { position: absolute; bottom: 10px; left: 10px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 8px; background: rgba(10,20,28,.72); color: #fff; }
 .body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
 .card h2 { font-family: var(--font-display); font-size: 17px; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
@@ -445,10 +448,7 @@ html, body { background: var(--bg); color: var(--fg); }
     var d = endDate(l); if (!d) return { t: "End date not listed", soon: false };
     var days = Math.ceil((d - new Date()) / 864e5);
     var day = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    if (days <= 0) return { t: "Ends today", soon: true };
-    if (days === 1) return { t: "Ends tomorrow, " + day, soon: true };
-    if (days <= 3) return { t: days + " days left, " + day, soon: true };
-    return { t: "Ends " + day, soon: false };
+    return { t: "Ends " + day, soon: days <= 3 };
   }
   function miles(a, b, c, d) {
     var r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;
@@ -686,6 +686,25 @@ function d1fz(q, hay, o) {
   window.addEventListener("popstate", function () { if (detailOpen) { detailOpen = false; if (detail.open) detail.close(); } });
   $("dclose").onclick = closeDetail;
 
+  var tickT;
+  function tickEnds() {
+    var now = Date.now();
+    [].forEach.call(document.querySelectorAll(".ends[data-end]"), function (x) {
+      var s = x.getAttribute("data-end"), pre = s.length <= 10, d = new Date(pre ? s + "T23:59:59" : s);
+      if (isNaN(d)) { x.remove(); return; }
+      var ms = d - now, t, c = "";
+      if (ms <= 0) { x.textContent = "Ended"; x.className = "ends"; return; }
+      var h = ms / 36e5;
+      if (!pre && h < 24) { var m = Math.max(1, Math.round(ms / 6e4)), hh = Math.floor(m / 60); t = "Ends in " + (hh ? hh + "h " + (m % 60) + "m" : m + "m"); c = h < 6 ? " hot" : " warm"; }
+      else {
+        var a = new Date(now), da = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+        t = da <= 0 ? "Ends today" : da === 1 ? "Ends tomorrow" : "Ends in " + da + " days"; c = da <= 0 ? " hot" : da <= 2 ? " warm" : "";
+      }
+      x.textContent = t; x.className = "ends" + c;
+    });
+  }
+  setInterval(tickEnds, 60000);
+
   function buildCard(l) {
     {
       var c = el("article", "card"), th = el("div", "thumb"), img = safeUrl(l.image);
@@ -697,6 +716,7 @@ function d1fz(q, hay, o) {
       var fixedSale = l.source === "dealer" || l.source === "seller" || !!l.fixed;
       th.appendChild(el("span", "cat", CATNAME[catOf(l)] || "Vehicle"));
       if (l.source === "seller") th.appendChild(el("span", "badge seller", "Posted by seller"));
+      if (!fixedSale) { var ed = endDate(l); if (ed) { var eb = el("span", "ends"); eb.setAttribute("data-end", l.endAt || l.endDate); th.appendChild(eb); clearTimeout(tickT); tickT = setTimeout(tickEnds, 0); } }
       c.appendChild(th);
       var b = el("div", "body");
       b.appendChild(el("h2", null, l.title));
