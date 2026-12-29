@@ -307,6 +307,7 @@ LISTING_CSS = ".lst{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lst img
 
 FLT_CSS = ".nwh{margin:16px 0 8px;font-size:17px}.nwrow{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;margin-bottom:6px}.nwbottom{margin:22px 0 6px}.flt{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.flt label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}.flt select{min-width:170px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}.flt .fc{margin-left:auto;color:var(--muted);font-size:13px}.flt .fe{display:none;width:100%;color:var(--muted)}"
 ENDS_JS = "<script>(function(){function f(){var n=document.querySelectorAll('.ends[data-end]'),now=Date.now();[].forEach.call(n,function(x){var s=x.getAttribute('data-end'),pre=s.length<=10,d=new Date(pre?s+'T23:59:59':s);if(isNaN(d)){x.remove();return;}var ms=d-now,t,c='';if(ms<=0){x.textContent='Ended';x.className='ends';return;}var h=ms/36e5;if(!pre&&h<24){var m=Math.max(1,Math.round(ms/6e4)),hh=Math.floor(m/60);t='Ends in '+(hh?hh+'h '+(m%60)+'m':m+'m');c=h<6?' hot':' warm';}else{var a=new Date(now),b=d,da=Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);t=da<=0?'Ends today':da===1?'Ends tomorrow':'Ends in '+da+' days';c=da<=0?' hot':da<=2?' warm':'';}x.textContent=t;x.className='ends'+c;});}f();setInterval(f,60000);})();</script>"
+EXP_JS = "<script>(function(){if(!document.querySelector('.stateth'))return;var cs=document.querySelectorAll('.stateth .card');function tog(c){var o=!c.classList.contains('open');[].forEach.call(document.querySelectorAll('.stateth .card.open'),function(x){x.classList.remove('open');x.setAttribute('aria-expanded','false');var m=x.querySelector('.more');if(m)m.hidden=true});if(o){c.classList.add('open');c.setAttribute('aria-expanded','true');var m=c.querySelector('.more');if(m)m.hidden=false;setTimeout(function(){try{c.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},50)}}[].forEach.call(cs,function(c){c.classList.add('xp');c.setAttribute('tabindex','0');c.setAttribute('role','button');c.setAttribute('aria-expanded','false');c.addEventListener('click',function(ev){if(ev.target.closest('a'))return;tog(c)});c.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target===c){ev.preventDefault();tog(c)}})})})();</script>"
 FLT_JS = "<script>(function(){var s=document.getElementById('fst'),p=document.getElementById('fpr'),c=document.getElementById('fcount'),e=document.getElementById('fempty'),cs=[].slice.call(document.querySelectorAll('.grid:not(.nwrow) .card'));function go(){var st=s.value,mx=+p.value||0,n=0;cs.forEach(function(x){var ok=(!st||x.getAttribute('data-st')===st)&&(!mx||(+x.getAttribute('data-p')>0&&+x.getAttribute('data-p')<=mx));x.style.display=ok?'':'none';if(ok)n++;});c.textContent=n+' of '+cs.length+' shown';e.style.display=n?'none':'block';}s.onchange=p.onchange=go;go();})();</script>"
 
 
@@ -347,11 +348,21 @@ def card(l):
     endiso = l.get("endAt") or end
     ends_badge = ('<span class="ends" data-end="%s"></span>' % e(endiso)) if (endiso and not dealer and l.get("source") != "seller") else ""
     rel = "noopener noreferrer sponsored" if l.get("source") == "ebay" else "noopener noreferrer"
+    more = []
+    if not dealer and isinstance(l.get("bids"), int):
+        more.append("<div class=\"meta\"><b>Bidders:</b> %d</div>" % l["bids"])
+    src_name = "Posted by a seller on Deal1Cars" if l.get("source") == "seller" else (l.get("label") or SRC.get(l.get("source"), "")) 
+    if src_name:
+        more.append("<div class=\"meta\"><b>Source:</b> %s</div>" % e(src_name))
+    dtxt = re.sub(r"\s+", " ", str(l.get("desc") or "")).strip()
+    if dtxt and dtxt.lower() != (l.get("title") or "").strip().lower():
+        more.append("<p class=\"mdesc\">%s</p>" % e(dtxt[:320] + ("..." if len(dtxt) > 320 else "")))
+    more_html = ('<div class="more" hidden>%s<div class="meta mclose">Tap the card again to close it.</div></div>' % "".join(more)) if more else ""
     return ('<li class="card" data-st="%s" data-p="%s"><div class="thumb">%s%s</div><div class="body"><h2>%s</h2>'
-            '<div class="price">%s</div>%s%s<a class="view" href="%s" target="_blank" rel="%s">View %s &#8599;</a></div></li>'
+            '<div class="price">%s</div>%s%s%s<a class="view" href="%s" target="_blank" rel="%s">View %s &#8599;</a></div></li>'
             % ((l.get("state") or "").upper()[:2], int(price) if isinstance(price, (int, float)) and price > 0 else 0, thumb, ends_badge, e(l.get("title")), p,
                ('<div class="meta">%s</div>' % e(loc)) if loc else "",
-               ('<div class="meta">Ends %s</div>' % e(end)) if end and not dealer else ('<div class="meta">For sale</div>' if dealer else ""), e(url), rel,
+               ('<div class="meta">Ends %s</div>' % e(end)) if end and not dealer else ('<div class="meta">For sale</div>' if dealer else ""), more_html, e(url), rel,
                "dealer listing" if l.get("source") == "dealer" else e("on " + (l.get("label") or SRC.get(l.get("source"), "source site")))))
 
 
@@ -416,6 +427,11 @@ STATE_CSS = """
 .shero .semoji{position:absolute;right:20px;top:6px;font-size:96px;line-height:1;opacity:.9;transform:rotate(10deg);pointer-events:none}
 .wrap{--accent:var(--st)}
 .stateth .card{border-top:4px solid var(--st)}
+.stateth .card.xp{cursor:pointer}.stateth .card.xp:hover{border-color:var(--st)}.stateth .card.xp:focus-visible{outline:3px solid var(--st);outline-offset:2px}
+.stateth .card.open{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);cursor:pointer;border-color:var(--st)}
+.stateth .card.open .thumb{aspect-ratio:auto;min-height:280px;height:100%}.stateth .card.open .body{gap:8px;padding:18px 20px}.stateth .card.open h2{font-size:22px}.stateth .card.open .price{font-size:26px}
+.stateth .card.open .more{display:flex;flex-direction:column;gap:6px}.stateth .card .more[hidden]{display:none}.mdesc{margin:4px 0 0;font-size:14px;color:var(--fg);overflow-wrap:anywhere}.mclose{font-size:12px;opacity:.8}
+@media(max-width:720px){.stateth .card.open{grid-template-columns:minmax(0,1fr)}.stateth .card.open .thumb{min-height:0;aspect-ratio:16/10;height:auto}}
 .stateth .tile{border-top:3px solid var(--st)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .wrap{--accent:color-mix(in srgb,var(--st) 55%,#fff)}}
 :root[data-theme="dark"] .wrap{--accent:color-mix(in srgb,var(--st) 55%,#fff)}
@@ -615,7 +631,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
     if flt:
         doc = doc.replace('<ul class="grid">', flt + '<ul class="grid">', 1)
         doc = doc.replace('</body>', FLT_JS + '</body>', 1)
-    doc = doc.replace('</body>', ENDS_JS + '</body>', 1)
+    doc = doc.replace('</body>', ENDS_JS + (EXP_JS if theme else '') + '</body>', 1)
     if body_html is not None:  # parts page: no ad placeholders, and the banner carries the page's h1
         doc = doc.replace("<h1>%s</h1>" % e(h1), "", 1)
         doc = re.sub(r'<!-- AD SPACE:[^>]*-->\s*<div class="ad [^"]*"[^>]*>Ad space</div>', "", doc)
