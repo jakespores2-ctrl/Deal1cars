@@ -307,7 +307,53 @@ LISTING_CSS = ".lst{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lst img
 
 FLT_CSS = ".nwh{margin:16px 0 8px;font-size:17px}.nwrow{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;margin-bottom:6px}.nwbottom{margin:22px 0 6px}.flt{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.flt label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}.flt select{min-width:170px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}.flt .fc{margin-left:auto;color:var(--muted);font-size:13px}.flt .fe{display:none;width:100%;color:var(--muted)}"
 ENDS_JS = "<script>(function(){function f(){var n=document.querySelectorAll('.ends[data-end]'),now=Date.now();[].forEach.call(n,function(x){var s=x.getAttribute('data-end'),pre=s.length<=10,d=new Date(pre?s+'T23:59:59':s);if(isNaN(d)){x.remove();return;}var ms=d-now,t,c='';if(ms<=0){x.textContent='Ended';x.className='ends';return;}var h=ms/36e5;if(!pre&&h<24){var m=Math.max(1,Math.round(ms/6e4)),hh=Math.floor(m/60);t='Ends in '+(hh?hh+'h '+(m%60)+'m':m+'m');c=h<6?' hot':' warm';}else{var a=new Date(now),b=d,da=Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);t=da<=0?'Ends today':da===1?'Ends tomorrow':'Ends in '+da+' days';c=da<=0?' hot':da<=2?' warm':'';}x.textContent=t;x.className='ends'+c;});}f();setInterval(f,60000);})();</script>"
-EXP_JS = "<script>(function(){if(!document.querySelector('.stateth'))return;var cs=document.querySelectorAll('.stateth .card');function tog(c){var o=!c.classList.contains('open');[].forEach.call(document.querySelectorAll('.stateth .card.open'),function(x){x.classList.remove('open');x.setAttribute('aria-expanded','false');var m=x.querySelector('.more');if(m)m.hidden=true});if(o){c.classList.add('open');c.setAttribute('aria-expanded','true');var m=c.querySelector('.more');if(m)m.hidden=false;setTimeout(function(){try{c.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},50)}}[].forEach.call(cs,function(c){c.classList.add('xp');c.setAttribute('tabindex','0');c.setAttribute('role','button');c.setAttribute('aria-expanded','false');c.addEventListener('click',function(ev){if(ev.target.closest('a'))return;tog(c)});c.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target===c){ev.preventDefault();tog(c)}})})})();</script>"
+DET_CSS = """
+.stateth .card{cursor:pointer}.stateth .card:focus-visible{outline:3px solid var(--st);outline-offset:2px}
+dialog.detail{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--fg);overflow:auto}
+dialog.detail::backdrop{background:rgba(0,0,0,.6)}
+.dwrap{max-width:980px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.dbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;background:var(--bg)}
+.dbar button{font:inherit;font-weight:600;font-size:14px;color:#fff;background:#c62828;border:1px solid #c62828;border-radius:10px;padding:9px 16px;cursor:pointer}
+.dbar button:hover{background:#a81f1f;border-color:#a81f1f}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dphoto{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,var(--soft),var(--bg));border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,32,43,.18);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;isolation:isolate}
+.dphoto .dbg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(28px) saturate(1.2) brightness(.85);z-index:-1}
+.dphoto img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(0,0,0,.28))}
+.dinfo h2{font-family:var(--font-display);font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 8px;overflow-wrap:anywhere}
+.dinfo .price{font-size:28px;margin-bottom:14px}
+.dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 16px;margin:0 0 16px;font-size:14.5px}.dl dt{color:var(--muted)}.dl dd{margin:0;overflow-wrap:anywhere}
+.ddesc{margin:0 0 16px;font-size:14.5px;line-height:1.6;overflow-wrap:anywhere}
+.dgo{display:block;text-align:center;padding:13px;border-radius:10px;background:var(--accent);color:var(--accent-fg);font-weight:600;text-decoration:none}.dgo:hover{filter:brightness(1.1)}
+.dnote{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.dbar .dbadge{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--fg)}
+"""
+DET_HTML = '<dialog class="detail" id="detail" aria-labelledby="dtitle"><div class="dwrap"><div class="dbar"><span class="dbadge" id="dbadge"></span><button type="button" id="dclose">&times; Close</button></div><div class="dgrid"><div class="dphoto" id="dphoto"></div><div class="dinfo" id="dinfo"></div></div></div></dialog>'
+DET_JS = r"""<script>(function(){if(!document.querySelector('.stateth'))return;var $=function(i){return document.getElementById(i)},dlg=$('detail'),open=false,SRC={gsa:'GSA Auctions',ebay:'eBay Motors',dealer:'For sale'},CN={vehicle:'Cars & trucks',boat:'Boats',outboard:'Outboard motors',trailer:'Trailers',motorcycle:'Motorcycles & ATVs',rv:'RVs',aircraft:'Aircraft',equipment:'Equipment & mowers',other:'Other'};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function safe(u){return typeof u==='string'&&/^https?:\/\//i.test(u)?u:''}
+function hi(u,s){return /^https:\/\/i\.ebayimg\.com\//i.test(u)?u.replace(/\/s-l\d+\.(jpg|jpeg|png|webp)/i,'/s-l'+s+'.$1'):u}
+function money(n){return '$'+Math.round(n).toLocaleString('en-US')}
+function endT(l){var s=l.endAt||l.endDate;if(!s)return 'End date not listed';var d=new Date(l.endAt?s:s+'T23:59:59');return isNaN(d)?'End date not listed':'Ends '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function row(dl,k,v){if(v==null||v==='')return;dl.appendChild(el('dt',null,k));dl.appendChild(el('dd',null,String(v)))}
+function show(l){var fs=l.source==='dealer'||l.source==='seller'||!!l.fixed,u=safe(l.url),img=safe(l.image),ph=$('dphoto');ph.textContent='';
+if(img){var bg=el('div','dbg');bg.setAttribute('aria-hidden','true');bg.style.backgroundImage='url("'+img.replace(/["\\\s]/g,encodeURIComponent)+'")';var im=document.createElement('img');im.alt=l.title||'';im.referrerPolicy='no-referrer';im.src=hi(img,1600);im.onerror=function(){if(im.src!==img&&!im._f){im._f=1;im.src=img;return}ph.textContent='No photo available'};ph.appendChild(bg);ph.appendChild(im)}else ph.textContent='No photo available';
+$('dbadge').textContent=l.fixed?'eBay \u00b7 For sale':(SRC[l.source]||l.label||l.source||'');
+var info=$('dinfo');info.textContent='';var h=el('h2',null,l.title||'');h.id='dtitle';info.appendChild(h);
+var p=el('div','price'),low=!fs&&typeof l.price==='number'&&l.price>0&&l.price<=10&&l.bids===0;
+if(l.price!=null&&!low){p.appendChild(document.createTextNode(money(l.price)+' '));p.appendChild(el('small',null,fs?(l.fixed?'Buy It Now':'asking price'):l.bids?'current bid \u00b7 '+l.bids+' bid'+(l.bids===1?'':'s'):'current bid'))}else p.appendChild(el('small',null,fs?'See listing for price':'No bids yet'));
+info.appendChild(p);var dl=el('dl','dl');
+row(dl,'Type',CN[l.category||'vehicle']||'Vehicle');row(dl,'Year',l.year);row(dl,'Miles',l.miles?Number(l.miles).toLocaleString('en-US'):'');row(dl,'Location',[l.city,l.state].filter(Boolean).join(', '));
+row(dl,fs?'Sale type':'Auction ends',fs?(l.fixed?'Buy It Now, no end date':'For sale'):endT(l));if(!fs&&l.bids!=null)row(dl,'Bids',l.bids||0);row(dl,'Seller',l.seller);row(dl,'Source',SRC[l.source]||l.label||l.source);
+info.appendChild(dl);if(l.desc)info.appendChild(el('p','ddesc',l.desc));
+if(u){var a=el('a','dgo',(l.source==='dealer'?'View dealer listing':'View on '+(SRC[l.source]||l.label||'source site'))+' \u2197');a.href=u;a.target='_blank';a.rel='noopener noreferrer'+(l.source==='ebay'?' sponsored':'');info.appendChild(a)}
+info.appendChild(el('p','dnote','Details come from the original listing and can be out of date. Check the listing before you bid or buy. Some links are affiliate links.'));
+var rp=el('a','dnote','Report this listing');rp.style.display='inline-block';rp.style.textDecoration='underline';rp.href='mailto:Deal1cars.com@protonmail.com?subject='+encodeURIComponent('Report listing: '+(l.title||'')+(l.id?' ('+l.id+')':''))+'&body='+encodeURIComponent('What is wrong with this listing?\n');info.appendChild(rp);
+dlg.scrollTop=0;if(!dlg.open){dlg.showModal();history.pushState({dlg:1},'');open=true}}
+function closeIt(){if(open)history.back();else if(dlg.open)dlg.close()}
+dlg.addEventListener('close',function(){if(open){open=false;history.back()}});window.addEventListener('popstate',function(){if(open){open=false;if(dlg.open)dlg.close()}});$('dclose').onclick=closeIt;
+function go(c){var l;try{l=JSON.parse(c.getAttribute('data-l')||'')}catch(e){return}if(l)show(l)}
+[].forEach.call(document.querySelectorAll('.stateth .card[data-l]'),function(c){c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','Open details: '+(c.querySelector('h2')||{}).textContent);c.addEventListener('click',function(ev){if(ev.target.closest('a'))return;go(c)});c.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target===c){ev.preventDefault();go(c)}})})})();</script>"""
 FLT_JS = "<script>(function(){var s=document.getElementById('fst'),p=document.getElementById('fpr'),c=document.getElementById('fcount'),e=document.getElementById('fempty'),cs=[].slice.call(document.querySelectorAll('.grid:not(.nwrow) .card'));function go(){var st=s.value,mx=+p.value||0,n=0;cs.forEach(function(x){var ok=(!st||x.getAttribute('data-st')===st)&&(!mx||(+x.getAttribute('data-p')>0&&+x.getAttribute('data-p')<=mx));x.style.display=ok?'':'none';if(ok)n++;});c.textContent=n+' of '+cs.length+' shown';e.style.display=n?'none':'block';}s.onchange=p.onchange=go;go();})();</script>"
 
 
@@ -331,6 +377,16 @@ def low_nobid(l):
     return isinstance(p, (int, float)) and 0 < p <= LOW_BID_MAX and l.get("bids") == 0
 
 
+CARD_DETAIL = False  # set by page() for state pages so each card carries what the pop-up detail view needs
+
+
+def card_data(l):
+    d = {k: l.get(k) for k in ("title", "price", "bids", "source", "fixed", "category", "year", "miles", "city", "state", "endAt", "endDate", "image", "url", "label", "seller", "id") if l.get(k) not in (None, "")}
+    if l.get("desc"):
+        d["desc"] = re.sub(r"\s+", " ", str(l["desc"])).strip()[:700]
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+
+
 def card(l):
     url = l.get("url") or ""
     if not re.match(r"^https?://", url, re.I):
@@ -348,21 +404,12 @@ def card(l):
     endiso = l.get("endAt") or end
     ends_badge = ('<span class="ends" data-end="%s"></span>' % e(endiso)) if (endiso and not dealer and l.get("source") != "seller") else ""
     rel = "noopener noreferrer sponsored" if l.get("source") == "ebay" else "noopener noreferrer"
-    more = []
-    if not dealer and isinstance(l.get("bids"), int):
-        more.append("<div class=\"meta\"><b>Bidders:</b> %d</div>" % l["bids"])
-    src_name = "Posted by a seller on Deal1Cars" if l.get("source") == "seller" else (l.get("label") or SRC.get(l.get("source"), "")) 
-    if src_name:
-        more.append("<div class=\"meta\"><b>Source:</b> %s</div>" % e(src_name))
-    dtxt = re.sub(r"\s+", " ", str(l.get("desc") or "")).strip()
-    if dtxt and dtxt.lower() != (l.get("title") or "").strip().lower():
-        more.append("<p class=\"mdesc\">%s</p>" % e(dtxt[:320] + ("..." if len(dtxt) > 320 else "")))
-    more_html = ('<div class="more" hidden>%s<div class="meta mclose">Tap the card again to close it.</div></div>' % "".join(more)) if more else ""
-    return ('<li class="card" data-st="%s" data-p="%s"><div class="thumb">%s%s</div><div class="body"><h2>%s</h2>'
-            '<div class="price">%s</div>%s%s%s<a class="view" href="%s" target="_blank" rel="%s">View %s &#8599;</a></div></li>'
-            % ((l.get("state") or "").upper()[:2], int(price) if isinstance(price, (int, float)) and price > 0 else 0, thumb, ends_badge, e(l.get("title")), p,
+    dattr = (' data-l="%s"' % e(card_data(l))) if CARD_DETAIL else ""
+    return ('<li class="card" data-st="%s" data-p="%s"%s><div class="thumb">%s%s</div><div class="body"><h2>%s</h2>'
+            '<div class="price">%s</div>%s%s<a class="view" href="%s" target="_blank" rel="%s">View %s &#8599;</a></div></li>'
+            % ((l.get("state") or "").upper()[:2], int(price) if isinstance(price, (int, float)) and price > 0 else 0, dattr, thumb, ends_badge, e(l.get("title")), p,
                ('<div class="meta">%s</div>' % e(loc)) if loc else "",
-               ('<div class="meta">Ends %s</div>' % e(end)) if end and not dealer else ('<div class="meta">For sale</div>' if dealer else ""), more_html, e(url), rel,
+               ('<div class="meta">Ends %s</div>' % e(end)) if end and not dealer else ('<div class="meta">For sale</div>' if dealer else ""), e(url), rel,
                "dealer listing" if l.get("source") == "dealer" else e("on " + (l.get("label") or SRC.get(l.get("source"), "source site")))))
 
 
@@ -427,11 +474,6 @@ STATE_CSS = """
 .shero .semoji{position:absolute;right:20px;top:6px;font-size:96px;line-height:1;opacity:.9;transform:rotate(10deg);pointer-events:none}
 .wrap{--accent:var(--st)}
 .stateth .card{border-top:4px solid var(--st)}
-.stateth .card.xp{cursor:pointer}.stateth .card.xp:hover{border-color:var(--st)}.stateth .card.xp:focus-visible{outline:3px solid var(--st);outline-offset:2px}
-.stateth .card.open{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);cursor:pointer;border-color:var(--st)}
-.stateth .card.open .thumb{aspect-ratio:auto;min-height:280px;height:100%}.stateth .card.open .body{gap:8px;padding:18px 20px}.stateth .card.open h2{font-size:22px}.stateth .card.open .price{font-size:26px}
-.stateth .card.open .more{display:flex;flex-direction:column;gap:6px}.stateth .card .more[hidden]{display:none}.mdesc{margin:4px 0 0;font-size:14px;color:var(--fg);overflow-wrap:anywhere}.mclose{font-size:12px;opacity:.8}
-@media(max-width:720px){.stateth .card.open{grid-template-columns:minmax(0,1fr)}.stateth .card.open .thumb{min-height:0;aspect-ratio:16/10;height:auto}}
 .stateth .tile{border-top:3px solid var(--st)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .wrap{--accent:color-mix(in srgb,var(--st) 55%,#fff)}}
 :root[data-theme="dark"] .wrap{--accent:color-mix(in srgb,var(--st) 55%,#fff)}
@@ -558,6 +600,8 @@ def stats_block(rows, subject, now, place="", show_types=False, show_states=Fals
 
 
 def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links, canonical_path, noindex, stats="", body_html=None, theme=None, compact=False, after="", flt="", noads=False, lead_cards=0):
+    global CARD_DETAIL
+    CARD_DETAIL = bool(theme)
     extra_links = list(extra_links) + GUIDE_LINKS
     row_html = bottom_stats = ""
     if lead_cards and len(rows) > lead_cards and stats:
@@ -572,6 +616,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
         stats = stats.replace("</p>", "</p>" + row_html, 1)
         bottom_stats = '<section class="stats nwbottom">%s</section>' % bottom_stats
     cards = "".join(card(l) for l in rows[:MAX_CARDS])
+    CARD_DETAIL = False
     if cards:
         body = '<ul class="grid">%s</ul>' % cards
     else:
@@ -611,7 +656,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
            '<footer>Deal1Cars is an independent site and is not affiliated with GSA, GSA Auctions or eBay. Listing details, prices and end times come from those sites and can change, so confirm on the original listing before you bid. <a href="/privacy-policy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms of Use</a> &middot; <a href="/guides/haulmark-trailers.html">Haulmark Trailer Guide</a> &middot; <a href="/guides/tohatsu-fuel-line-connector-set.html">Tohatsu Fuel Connector Guide</a></footer>'
            '<div class="mobnav"><a href="/">Auctions</a><a href="/browse/tools-and-parts.html">Tools &amp; Parts</a><a href="/auto-loan-calculator.html">Loan Calculator</a><a href="/scientific-calculator.html">Calculator</a></div></div></body></html>') % (
         HEAD_LINKS, e(title), e(desc), SITE, canonical_path, '<meta name="robots" content="noindex">' if noindex else "",
-        e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + PFEAT_CSS + extra_css + PHONE_CSS, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
+        e(title), e(desc), SITE, canonical_path, "", CSS + STAT_CSS + PARTS_CSS + PFEAT_CSS + (DET_CSS if theme else "") + extra_css + PHONE_CSS, " stateth" if theme else "", BAR, e(h1.split(":")[0]), head_html, more, stats, format(total, ","), "" if total == 1 else "s", e(upd), body, links)
     if after:
         doc = doc.replace("<!-- AD SPACE: bottom banner", after + "<!-- AD SPACE: bottom banner", 1)
     crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -631,7 +676,7 @@ def page(path, title, desc, h1, intro, rows, total, home_q, updated, extra_links
     if flt:
         doc = doc.replace('<ul class="grid">', flt + '<ul class="grid">', 1)
         doc = doc.replace('</body>', FLT_JS + '</body>', 1)
-    doc = doc.replace('</body>', ENDS_JS + (EXP_JS if theme else '') + '</body>', 1)
+    doc = doc.replace('</body>', ENDS_JS + ((DET_HTML + DET_JS) if theme else '') + '</body>', 1)
     if body_html is not None:  # parts page: no ad placeholders, and the banner carries the page's h1
         doc = doc.replace("<h1>%s</h1>" % e(h1), "", 1)
         doc = re.sub(r'<!-- AD SPACE:[^>]*-->\s*<div class="ad [^"]*"[^>]*>Ad space</div>', "", doc)
