@@ -638,7 +638,7 @@ function d1fz(q, hay, o) {
     var info = $("dinfo"); info.textContent = "";
     var h = el("h2", null, l.title); h.id = "dtitle"; info.appendChild(h);
     var p = el("div", "price");
-    if (l.price != null) { p.appendChild(document.createTextNode(money(l.price) + " ")); p.appendChild(el("small", null, fixedSale ? (l.fixed ? "Buy It Now" : "asking price") : l.bids ? "current bid \u00b7 " + l.bids + " bid" + (l.bids === 1 ? "" : "s") : "current bid")); }
+    if (l.price != null && !lowNoBid(l)) { p.appendChild(document.createTextNode(money(l.price) + " ")); p.appendChild(el("small", null, fixedSale ? (l.fixed ? "Buy It Now" : "asking price") : l.bids ? "current bid \u00b7 " + l.bids + " bid" + (l.bids === 1 ? "" : "s") : "current bid")); }
     else p.appendChild(el("small", null, fixedSale ? "See listing for price" : "No bids yet"));
     info.appendChild(p);
     if (l.source === "seller" && l.photos && l.photos.length > 1) {
@@ -687,6 +687,7 @@ function d1fz(q, hay, o) {
   $("dclose").onclick = closeDetail;
 
   var tickT;
+  function lowNoBid(l) { return l.source !== "dealer" && l.source !== "seller" && !l.fixed && typeof l.price === "number" && l.price > 0 && l.price <= 10 && l.bids === 0; }
   function tickEnds() {
     var now = Date.now();
     [].forEach.call(document.querySelectorAll(".ends[data-end]"), function (x) {
@@ -721,7 +722,7 @@ function d1fz(q, hay, o) {
       var b = el("div", "body");
       b.appendChild(el("h2", null, l.title));
       var p = el("div", "price");
-      if (l.price != null) { p.appendChild(document.createTextNode(money(l.price) + " ")); p.appendChild(el("small", null, fixedSale ? (l.fixed ? "Buy It Now" : "asking price") : l.bids ? "current bid \u00b7 " + l.bids + " bid" + (l.bids === 1 ? "" : "s") : "current bid")); }
+      if (l.price != null && !lowNoBid(l)) { p.appendChild(document.createTextNode(money(l.price) + " ")); p.appendChild(el("small", null, fixedSale ? (l.fixed ? "Buy It Now" : "asking price") : l.bids ? "current bid \u00b7 " + l.bids + " bid" + (l.bids === 1 ? "" : "s") : "current bid")); }
       else p.appendChild(el("small", null, fixedSale ? "See listing for price" : "No bids yet"));
       b.appendChild(p);
       var loc = [l.city, l.state].filter(Boolean).join(", ");

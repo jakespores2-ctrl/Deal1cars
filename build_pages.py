@@ -262,7 +262,7 @@ def listing_page_html(l, similar, now):
     lots = d.get("lots") or ([l["desc"]] if l.get("desc") else [])
     price = l.get("price")
     facts = []
-    if price:
+    if price and not low_nobid(l):
         facts.append(("Current bid", "$%s" % format(int(round(price)), ",")))
     else:
         facts.append(("Current bid", "No bids yet"))
@@ -319,6 +319,17 @@ def filter_bar(rows):
             '<p class="fe" id="fempty">No new listings match. Try another state or a higher price.</p></div>' % (FLT_CSS, so, po))
 
 
+LOW_BID_MAX = 10  # an auction at $1-$10 with zero bidders shows "No bids yet" instead of a token starting price
+
+
+def low_nobid(l):
+    """True for an open auction that has no bidders and a starting price of $1 to LOW_BID_MAX. Real bids always show their real price."""
+    p = l.get("price")
+    if l.get("source") in ("dealer", "seller") or l.get("fixed"):
+        return False
+    return isinstance(p, (int, float)) and 0 < p <= LOW_BID_MAX and l.get("bids") == 0
+
+
 def card(l):
     url = l.get("url") or ""
     if not re.match(r"^https?://", url, re.I):
@@ -330,7 +341,7 @@ def card(l):
              if re.match(r"^https?://", img, re.I) else "No photo")
     price = l.get("price")
     dealer = l.get("source") == "dealer" or bool(l.get("fixed"))
-    p = ("$%s <small>%s</small>" % (format(int(round(price)), ","), "asking price" if dealer else "current bid")) if price else "<small>No bids yet</small>"
+    p = ("$%s <small>%s</small>" % (format(int(round(price)), ","), "asking price" if dealer else "current bid")) if (price and not low_nobid(l)) else "<small>No bids yet</small>"
     loc = ", ".join(x for x in (l.get("city"), l.get("state")) if x)
     end = l.get("endDate") or ""
     endiso = l.get("endAt") or end
@@ -483,8 +494,8 @@ def stats_block(rows, subject, now, place="", show_types=False, show_states=Fals
     fixed = [l for l in rows if l.get("source") == "dealer" or l.get("fixed")]
     auctions = [l for l in rows if l not in fixed]
     ask = [l["price"] for l in fixed if isinstance(l.get("price"), (int, float)) and l["price"] > 0]
-    bids = [l["price"] for l in auctions if isinstance(l.get("price"), (int, float)) and l["price"] > 0]
-    nobid = sum(1 for l in auctions if not (isinstance(l.get("price"), (int, float)) and l["price"] > 0))
+    bids = [l["price"] for l in auctions if isinstance(l.get("price"), (int, float)) and l["price"] > 0 and not low_nobid(l)]
+    nobid = sum(1 for l in auctions if low_nobid(l) or not (isinstance(l.get("price"), (int, float)) and l["price"] > 0))
     week = now + datetime.timedelta(days=7)
     ending = sum(1 for l in auctions if parse_end(l) != datetime.datetime.max and parse_end(l) <= week)
     gsa = sum(1 for l in rows if l.get("source") == "gsa")
@@ -1298,7 +1309,7 @@ def main():
         path = "/listing/%s.html" % listing_slug(l)
         ttl = ("%s%s | Deal1Cars" % (l["title"], (" in " + loc) if loc else ""))[:110]
         dsc = ("%s%s. %s Government auction on GSA Auctions, listed by Deal1Cars." % (l["title"], (", " + loc) if loc else "",
-               ("Current bid $%s." % format(int(l["price"]), ",")) if l.get("price") else "No bids yet."))[:300]
+               ("Current bid $%s." % format(int(l["price"]), ",")) if (l.get("price") and not low_nobid(l)) else "No bids yet."))[:300]
         page(os.path.join(LISTING_DIR, os.path.basename(path)), ttl, dsc, l["title"], [], [], 0, "", updated, [("/", "All auctions")], path, thin,
              "", "<h1>%s</h1>%s" % (e(l["title"]), listing_page_html(l, similar, now)), None, False)
         fp = os.path.join(LISTING_DIR, os.path.basename(path))
